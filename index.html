@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas364 - Web Pola Digital</title>
+<meta name="theme-color" content="#fffaf0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Canvas364">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4ecd9;color:#22304a}
+header{padding:12px;background:#fffaf0;border-bottom:2px solid #d8c9a3}
+header .studio{color:#b83a2e;letter-spacing:2px;font-size:12px;font-weight:700}
+header h1{font-family:Georgia,serif;margin:2px 0;font-size:26px}
+main{max-width:900px;margin:auto;padding:10px}
+.card{background:#fffaf0;border:1px solid #d8c9a3;border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+button{padding:10px 13px;border:1px solid #b8a77e;border-radius:10px;background:#fff;font-size:15px}
+button.on{background:#b83a2e;color:#fff;font-weight:700}
+button.merah{background:#b83a2e;color:#fff;font-weight:700;width:100%;padding:14px}
+button.hijau{background:#1f6f6b;border-color:#1f6f6b}
+button.ikon{font-size:21px;min-width:54px;padding:9px 12px}
+button.simpan{background:#f0b429;border:2px solid #b83a2e;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#barPersegi{position:absolute;top:10px;right:10px;width:210px;background:#fffaf0;border:2px solid #22304a;border-radius:14px;padding:12px;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#barPersegi .judul{font-weight:700;margin-bottom:8px}
+#barPersegi label{display:block;margin:7px 0;font-size:14px}
+#barPersegiOk{width:100%;margin-top:8px;padding:10px;font-weight:700;background:#b83a2e;color:#fff}
+input{width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
+svg{width:100%;background:repeating-linear-gradient(0deg,#fffaf0 0 19px,#efe3c8 19px 20px),repeating-linear-gradient(90deg,#fffaf0 0 19px,#efe3c8 19px 20px);border:1px solid #d8c9a3;border-radius:12px;touch-action:none}
+.kecil{font-size:13px;color:#5b6577}
+.bungkus{position:relative}
+#bar{position:absolute;top:10px;right:10px;width:210px;background:#fffaf0;border:2px solid #22304a;border-radius:14px;padding:12px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#bar .judul{font-weight:700;margin-bottom:8px;padding-right:34px}
+#bar .baris{display:flex;align-items:center;gap:10px;margin:7px 0}
+#bar .panah{font-size:24px;width:30px;text-align:center}
+#barX{position:absolute;top:8px;right:8px;padding:4px 10px;font-weight:700}
+#barOk{position:absolute;bottom:8px;right:8px;padding:6px 14px;font-weight:700;background:#1f6f6b;color:#fff}
+#keterangan{background:#efe3c8;border-radius:10px;padding:11px;font-weight:600;min-height:22px}
+
+  #tombolMenu{position:absolute;left:12px;top:14px;font-size:22px;padding:6px 12px;z-index:20}
+  header{position:relative;padding-left:70px}
+  #latarMenu{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30}
+  #panelMenu{position:fixed;top:0;left:0;bottom:0;width:min(84vw,340px);background:#fffaf0;
+    z-index:31;padding:16px;overflow:auto;box-shadow:4px 0 24px rgba(0,0,0,.25)}
+  #panelMenu .item{display:block;width:100%;text-align:left;border:none;background:none;
+    padding:12px 6px;font-size:17px;border-bottom:1px solid #efe3c8}
+  .proyekItem{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:10px 6px;border-bottom:1px solid #efe3c8}
+  .proyekItem button{padding:7px 10px}
+  #tombolLayer{position:static;font-size:22px;padding:6px 12px;z-index:20;flex:none}
+  #latarLayer{position:fixed;inset:0;background:rgba(0,0,0,.18);z-index:30}
+  #panelLayer{position:fixed;top:0;right:0;bottom:0;width:min(88vw,360px);background:rgba(255,250,240,.97);
+    z-index:31;padding:14px;overflow:auto;box-shadow:-4px 0 24px rgba(0,0,0,.25);
+    display:flex;flex-direction:column}
+  #panelLayer[hidden]{display:none}
+  #panelLayer .card{background:rgba(255,250,240,.72)}
+  #panelLayer input{background:rgba(255,255,255,.85)}
+  #panelLayer .isi{flex:1;overflow:auto}
+  #barBawahLayer{display:flex;justify-content:space-between;align-items:center;
+    padding-top:10px;border-top:2px solid #d8c9a3}
+  #barBawahLayer button{width:56px;height:56px;border-radius:50%;font-size:24px}
+  .kartuLayer{display:flex;gap:6px}
+  .pegangLayer{cursor:grab;touch-action:none;color:#8a7d5c;font-size:20px;
+    display:flex;align-items:center;padding:0 2px;user-select:none}
+  .ikonLayer{flex:1;font-size:20px;padding:9px 0}
+  .ikonLayer.on{background:#b83a2e;color:#fff}
+
+#intro{position:fixed;inset:0;z-index:999;background:#fffaf0;display:flex;align-items:center;justify-content:center;animation:introKeluar .5s ease 2.3s forwards}
+#intro .logo{display:flex;align-items:center;font-family:Arial Rounded MT Bold,Arial,sans-serif;font-weight:800;font-size:15vw;max-font-size:84px;color:#073b3e;letter-spacing:1px}
+@media(min-width:600px){#intro .logo{font-size:84px}}
+#intro .huruf{display:inline-block;opacity:0;animation:hurufMasuk .45s cubic-bezier(.2,1.6,.4,1) forwards}
+#intro img{width:1.05em;height:1.05em;object-fit:contain;margin:0 .02em;opacity:0;animation:ikonJatuh .55s cubic-bezier(.2,1.8,.4,1) .55s forwards}
+#intro .angka{font-size:.34em;color:#d9a514;align-self:flex-start;margin-top:.35em;opacity:0;animation:hurufMasuk .4s cubic-bezier(.2,2,.4,1) 1.25s forwards}
+@keyframes hurufMasuk{from{opacity:0;transform:translateY(26px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes ikonJatuh{from{opacity:0;transform:translateY(-70px) rotate(-16deg) scale(.6)}to{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes introKeluar{to{opacity:0;visibility:hidden}}
+
+header{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 70px;min-height:64px}
+#bungkusLogo{flex:1;display:flex;justify-content:center;min-width:0}
+#tombolInstall{background:#073b3e;color:#fff;border-color:#073b3e;font-weight:700;white-space:nowrap}
+
+
+
+#logoSplash{width:min(92vw,720px);height:auto;display:block;overflow:visible;cursor:pointer;background:none;border:none;border-radius:0}
+#logoSplash text{font-family:Fredoka,Arial,sans-serif;font-weight:600;fill:#073b3e}
+.lg-huruf{font-size:148px;letter-spacing:1px}
+#logoSplash #lg-angka{font-size:64px;fill:#d9a514;opacity:0}
+#lg-kotak,#lg-ikon,#lg-pin1,#lg-pin2,#lg-kilau{opacity:0}
+#lg-benang{opacity:0;stroke-dasharray:14 12;stroke-dashoffset:800}
+#lg-jarum{opacity:0}
+#logoSplash g{transform-box:fill-box;transform-origin:center}
+.lg-main #lg-canMasuk{animation:masuk 1s ease both}
+.lg-main #lg-asMasuk{animation:masuk 1s ease .15s both}
+.lg-main #lg-can{animation:reaksiKiri .6s ease 3.85s,geserKiri .8s cubic-bezier(.22,1.6,.36,1) 7.85s forwards}
+.lg-main #lg-as{animation:reaksiKanan .6s ease 3.95s,geserKanan .8s cubic-bezier(.22,1.6,.36,1) 7.85s forwards}
+.lg-main #lg-kotak{animation:kotakDibawa 2.6s cubic-bezier(.3,.7,.3,1) .9s forwards,kotakHilang .01s linear 7.85s forwards}
+.lg-main #lg-hurufV{animation:vKesingkir 1.6s cubic-bezier(.55,-.2,.7,.4) 3.85s forwards}
+.lg-main #lg-hurufV2{opacity:0;animation:vBalik 1.55s cubic-bezier(.3,.7,.4,1) 6.3s forwards}
+.lg-main #lg-ikon{animation:ikonJadi 1.5s linear 7.85s forwards}
+.lg-main #lg-kilau{animation:kilauMuncul .65s ease 7.87s forwards}
+.lg-main #lg-angka{animation:angkaMuncul .6s cubic-bezier(.22,2.2,.36,1) 9.05s forwards}
+.lg-main #lg-logo{animation:goyang .65s cubic-bezier(.22,1.8,.36,1) 7.85s}
+@keyframes masuk{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes geserKiri{to{transform:translateX(-9px)}}
+@keyframes geserKanan{to{transform:translateX(11px)}}
+@keyframes reaksiKiri{0%,100%{transform:none}35%{transform:translateY(4px) rotate(-1deg)}70%{transform:translateY(-3px) rotate(.5deg)}}
+@keyframes reaksiKanan{0%,100%{transform:none}35%{transform:translateY(4px) rotate(1deg)}70%{transform:translateY(-3px) rotate(-.5deg)}}
+@keyframes benangJahit{0%{opacity:0;stroke-dashoffset:800}15%{opacity:1}80%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:-100}}
+@keyframes jarumJalan{0%{opacity:0;transform:translate(70px,60px)}12%{opacity:1}35%{transform:translate(330px,25px) rotate(-14deg)}60%{transform:translate(560px,45px) rotate(10deg)}85%{opacity:1;transform:translate(800px,35px) rotate(-10deg)}100%{opacity:0;transform:translate(960px,45px)}}
+@keyframes kotakDibawa{0%{opacity:0;transform:translate(-430px,26px) rotate(-4deg)}12%{opacity:1}55%{transform:translate(-70px,-16px) rotate(2deg)}78%{transform:translate(6px,4px) rotate(1deg) scale(1.03,.95)}90%{transform:translate(0,-6px) rotate(-.6deg) scale(.99,1.02)}100%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}}
+@keyframes kotakHilang{to{opacity:0}}
+@keyframes vKesingkir{0%{transform:none;opacity:1}18%{transform:translate(-4px,12px) rotate(-5deg) scale(1,.9);opacity:1}38%{transform:translate(8px,58px) rotate(8deg);opacity:1}55%{transform:translate(16px,38px) rotate(-6deg);opacity:1}72%{transform:translate(24px,64px) rotate(10deg);opacity:1}100%{transform:translate(32px,115px) rotate(18deg);opacity:0}}
+@keyframes vBalik{0%{opacity:0;transform:translate(-24px,-55px) rotate(-12deg)}14%{opacity:1;transform:translate(-12px,-165px) rotate(-6deg) scale(.94,1.08)}30%{transform:translate(0,-198px) rotate(0)}42%{transform:translate(0,-198px) rotate(120deg) scale(.85)}56%{transform:translate(0,-192px) rotate(240deg) scale(.68)}68%{opacity:1;transform:translate(0,-186px) rotate(360deg) scale(.55)}84%{opacity:1;transform:translate(0,-60px) rotate(360deg) scale(.55,1.05)}94%{opacity:1;transform:translateY(-38px) rotate(360deg) scale(.62,.48)}100%{opacity:0;transform:translateY(-34px) rotate(360deg) scale(.5,.4)}}
+@keyframes ikonJadi{0%{opacity:1;transform:translate(0,0) scale(1.08,.86) rotate(3deg)}18%{opacity:1;transform:translate(7px,-27px) scale(1.05,1.05) rotate(-2deg)}32%{transform:translate(4px,-25px) scale(1.03,1.03) rotate(.6deg)}36%{transform:translate(3.8px,-24.6px) scale(1.030) rotate(0deg)}40%{transform:translate(3.2px,-23.3px) scale(1.029) rotate(0deg)}44%{transform:translate(2.4px,-21.3px) scale(1.028) rotate(0deg)}48%{transform:translate(1.2px,-18.7px) scale(1.026) rotate(0deg)}52%{transform:translate(-0.2px,-15.6px) scale(1.024) rotate(0deg)}56%{transform:translate(-1.7px,-12.1px) scale(1.021) rotate(0deg)}60%{transform:translate(-3.4px,-8.4px) scale(1.019) rotate(0deg)}64%{transform:translate(-5.1px,-4.5px) scale(1.016) rotate(0deg)}68%{transform:translate(-6.9px,-0.5px) scale(1.014) rotate(0deg)}72%{transform:translate(-8.6px,3.4px) scale(1.011) rotate(0deg)}76%{transform:translate(-10.3px,7.1px) scale(1.009) rotate(0deg)}80%{transform:translate(-11.8px,10.6px) scale(1.006) rotate(0deg)}84%{transform:translate(-13.2px,13.7px) scale(1.004) rotate(0deg)}88%{transform:translate(-14.4px,16.3px) scale(1.002) rotate(0deg)}92%{transform:translate(-15.2px,18.3px) scale(1.001) rotate(0deg)}96%{transform:translate(-15.8px,19.6px) scale(1.000) rotate(0deg)}100%{transform:translate(-16.0px,20.0px) scale(1.000) rotate(0deg)}100%{opacity:1;transform:translate(-16px,20px) scale(1) rotate(0deg)}}
+@keyframes kilauMuncul{0%{opacity:0;transform:scale(.7)}30%{opacity:1}100%{opacity:0;transform:scale(1.12)}}
+@keyframes pinJatuh{0%{opacity:0;transform:translate(368px,-70px) rotate(-16deg)}60%{opacity:1;transform:translate(368px,8px) rotate(5deg)}100%{opacity:1;transform:translate(368px,-2px)}}
+@keyframes pinJatuh2{0%{opacity:0;transform:translate(492px,-70px) rotate(16deg)}60%{opacity:1;transform:translate(492px,8px) rotate(-5deg)}100%{opacity:1;transform:translate(492px,-2px)}}
+@keyframes angkaMuncul{0%{opacity:0;transform:translateY(14px) rotate(-8deg) scale(.4)}60%{opacity:1;transform:translateY(-5px) rotate(3deg) scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes goyang{0%,100%{transform:none}30%{transform:translateY(6px)}55%{transform:translateY(-4px)}78%{transform:translateY(2px)}}
+
+#lg-grid{opacity:0}
+#lg-seleksi{opacity:0}
+#lg-kursor{opacity:0}
+#lg-klik{opacity:0}
+.lg-main #lg-kursor{animation:kursorBawa 2.6s cubic-bezier(.3,.7,.3,1) .9s forwards}
+.lg-main #lg-klik{animation:klikRiak .55s ease 2.45s forwards}
+.lg-main #lg-seleksi{animation:seleksiMuncul .5s ease 3.75s forwards,seleksiHilang .3s ease 7.8s forwards}
+@keyframes gridMuncul{from{opacity:0}to{opacity:.55}}
+@keyframes kursorBawa{0%{opacity:0;transform:translate(-120px,56px)}12%{opacity:1}55%{transform:translate(240px,14px)}78%{transform:translate(316px,34px)}84%{transform:translate(310px,28px) scale(.88)}90%{transform:translate(316px,34px)}100%{opacity:0;transform:translate(470px,150px)}}
+@keyframes klikRiak{0%{opacity:0;transform:translate(378px,50px) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translate(378px,50px) scale(2.6)}}
+@keyframes seleksiMuncul{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+@keyframes seleksiHilang{to{opacity:0}}
+
+
+
+#logoPng{height:46px;width:auto;display:block}
+#splash{position:fixed;inset:0;background:#fffaf0;z-index:999;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease;cursor:pointer}
+#splash.hilang{opacity:0;pointer-events:none}
+#splashLewati{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:#8a7d5c;font-size:14px}
+</style></head><body>
+<div id="splash" title="Ketuk untuk lewati"><svg id="logoSplash" role="img" aria-label="Canvas364" viewBox="0 0 860 230">
+<g id="lg-logo">
+<g id="lg-seleksi"><rect x="313" y="55" width="130" height="126" fill="none" stroke="#2e7d6b" stroke-width="3" stroke-dasharray="9 7"/>
+<g fill="#fff" stroke="#2e7d6b" stroke-width="3"><rect x="306" y="48" width="15" height="15"/><rect x="436" y="48" width="15" height="15"/><rect x="306" y="174" width="15" height="15"/><rect x="436" y="174" width="15" height="15"/><rect x="371" y="48" width="15" height="15"/><rect x="371" y="174" width="15" height="15"/></g></g>
+<g id="lg-kursor"><polygon points="0,0 0,44 13,33 20,50 28,46 21,30 36,30" fill="#fff" stroke="#073b3e" stroke-width="3.5" stroke-linejoin="round"/></g>
+<circle id="lg-klik" cx="0" cy="0" r="10" fill="none" stroke="#d9a514" stroke-width="5"/>
+
+<g id="lg-canMasuk"><g id="lg-can"><text class="lg-huruf" x="8" y="172">CAN</text></g></g>
+<g id="lg-asMasuk"><g id="lg-as"><text class="lg-huruf" x="440" y="172">AS</text></g></g>
+<g id="lg-hurufV"><polyline points="334,66 378,164 422,66" fill="none" stroke="#073b3e" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="lg-kotak">
+<rect x="322" y="64" width="112" height="108" rx="13" fill="#fdf3d0" stroke="#073b3e" stroke-width="7"/>
+<rect x="334" y="76" width="88" height="84" rx="8" fill="none" stroke="#073b3e" stroke-width="3" stroke-dasharray="8 7"/>
+<circle cx="346" cy="88" r="5" fill="#d9a514"/><circle cx="410" cy="88" r="5" fill="#d9a514"/>
+<circle cx="346" cy="148" r="5" fill="#d9a514"/><circle cx="410" cy="148" r="5" fill="#d9a514"/>
+</g>
+<g id="lg-ikon"><g transform="rotate(8 378 118)">
+<path d="M335,64 H362 L378,110 L394,64 H421 Q434,64 434,77 V159 Q434,172 421,172 H335 Q322,172 322,159 V77 Q322,64 335,64 Z" fill="#fdf3d0" stroke="#073b3e" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="365,76 378,102 391,76" fill="none" stroke="#d9a514" stroke-width="3"/>
+<path d="M346,76 H365 L378,103 L391,76 H410 Q422,76 422,88 V148 Q422,160 410,160 H346 Q334,160 334,148 V88 Q334,76 346,76 Z" fill="none" stroke="#073b3e" stroke-width="3" stroke-dasharray="8 7" stroke-linejoin="round"/>
+<circle cx="346" cy="88" r="5" fill="#d9a514"/><circle cx="410" cy="88" r="5" fill="#d9a514"/>
+<circle cx="346" cy="148" r="5" fill="#d9a514"/><circle cx="410" cy="148" r="5" fill="#d9a514"/>
+</g></g>
+<g id="lg-hurufV2"><polyline points="334,66 378,164 422,66" fill="none" stroke="#073b3e" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="lg-kilau"><g stroke="#d9a514" stroke-width="6" stroke-linecap="round"><line x1="295" y1="45" x2="272" y2="24"/><line x1="378" y1="20" x2="378" y2="-6"/><line x1="462" y1="45" x2="485" y2="24"/><line x1="288" y1="110" x2="260" y2="110"/><line x1="470" y1="110" x2="498" y2="110"/></g></g>
+<text id="lg-angka" x="648" y="82">364</text>
+</g>
+</svg><div id="splashLewati">Ketuk untuk lewati</div></div>
+
+<div id="latarMenu" hidden onclick="tutupMenu()"></div>
+<aside id="panelMenu" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div class="studio" style="color:#b83a2e;letter-spacing:2px;font-size:12px;font-weight:700">Web Pola Digital</div>
+    <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" width="34" height="34" style="border-radius:8px"><span style="font-family:Georgia,serif;font-size:24px;font-weight:700">Canvas364</span></div></div>
+    <button onclick="tutupMenu()" style="font-size:18px">✕</button>
+  </div>
+  <div id="areaLogin" style="margin:16px 0"></div>
+  <button class="item" onclick="tutupMenu()">⌂ Canvas</button>
+  <button class="item" onclick="simpanKeDaftar()">＋ Simpan Proyek Ini ke Daftar</button>
+  <button class="item" onclick="simpanProyek()">⇩ Unduh File Proyek (.364)</button>
+  <button class="item" onclick="document.getElementById('fileImport').click()">⇧ Import Proyek</button>
+  <h3 style="margin:18px 0 4px">Proyek Tersimpan</h3>
+  <p class="kecil">Klik nama proyek untuk membukanya.</p>
+  <div id="daftarProyek"></div>
+</aside>
+<header>
+<button id="tombolMenu" onclick="bukaMenu()" aria-label="Menu">☰</button>
+<div id="bungkusLogo"><img src="logo.png" alt="Canvas364" id="logoPng"></div>
+<button id="tombolInstall" hidden>⬇ Install App</button>
+<button id="tombolLayer" onclick="bukaLayer()" aria-label="Layer" title="Layer">⧉</button>
+</header>
+<div id="latarLayer" hidden onclick="tutupLayer()"></div>
+<aside id="panelLayer" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3 style="margin:0">⧉ Layer</h3><button onclick="tutupLayer()" style="font-size:18px">✕</button></div>
+<div class="isi">
+<p class="kecil">Di mode ↖, layer bisa di-drag langsung. Tandai ☐ layer yang mau digabungkan atau dihapus, lalu pakai tombol di bawah. Hasil gabung masuk ke layer tanda pertama.</p>
+<div id="daftarLayer"></div>
+
+
+</div>
+<div id="barBawahLayer">
+<button title="Hapus layer yang ditandai" onclick="hapusTerpilih()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;vertical-align:middle;background:none;border:none;border-radius:0"><g transform="rotate(-12 12 6)"><rect x="3" y="4.5" width="18" height="3" rx="1.5"/><path d="M9 4.5V3a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 3v1.5"/></g><path d="M5 9h14l-1 11a2 2 0 0 1-2 1.8H8A2 2 0 0 1 6 20L5 9z"/><path d="M9.5 12.5v5M12 12.5v5M14.5 12.5v5" stroke-width="2.2"/></svg></button>
+<button title="Gabungkan layer yang ditandai" onclick="gabungTerpilih()">⧉</button>
+<button title="Duplikat layer yang ditandai" onclick="duplikatTerpilih()">⎘</button>
+<button title="Selesai" onclick="tutupLayer()" style="background:#1f6f6b;color:#fff">✓</button>
+</div></aside>
+<main>
+<div class="card">
+<div class="row">
+<button class="alat ikon on" data-alat="pilih" title="Pilih / Geser Titik" onclick="pilihAlat('pilih')">↖</button>
+<button class="ikon" title="Buat Persegi" onclick="bukaBarPersegi()" style="font-size:26px;line-height:1">□</button>
+<button class="alat ikon" data-alat="titik" title="Tambah Titik" onclick="pilihAlat('titik')">＋</button>
+<button class="alat ikon" data-alat="garis" title="Garis" onclick="pilihAlat('garis')">╱</button>
+<button class="alat ikon" data-alat="lengkung" title="Lengkung" onclick="pilihAlat('lengkung')" style="font-size:26px;line-height:1"><span style="display:inline-block;transform:rotate(-45deg)">◠</span></button>
+<button class="alat ikon" data-alat="kupnad" title="Kupnad" onclick="pilihAlat('kupnad')" style="font-size:24px;line-height:1">△</button>
+<button class="alat ikon" data-alat="kampuh" title="Kampuh per garis (ke luar pola)" onclick="pilihAlat('kampuh')" style="font-size:22px;line-height:1;letter-spacing:-4px">┃┆</button>
+<button class="alat ikon" data-alat="lapisan" title="Lapisan per garis (ke dalam pola)" onclick="pilihAlat('lapisan')" style="font-size:22px;line-height:1;letter-spacing:-4px">┆┃</button>
+<button class="ikon" id="btnCut" title="Cut" onclick="keterangan('Fitur belum siap.')">✂</button>
+<button class="ikon" title="Hapus titik / garis terpilih" onclick="hapusTitik()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;vertical-align:middle;background:none;border:none;border-radius:0"><g transform="rotate(-12 12 6)"><rect x="3" y="4.5" width="18" height="3" rx="1.5"/><path d="M9 4.5V3a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 3v1.5"/></g><path d="M5 9h14l-1 11a2 2 0 0 1-2 1.8H8A2 2 0 0 1 6 20L5 9z"/><path d="M9.5 12.5v5M12 12.5v5M14.5 12.5v5" stroke-width="2.2"/></svg></button>
+<button class="ikon" title="Mundur" onclick="undo()">↩</button>
+<button class="ikon" title="Maju" onclick="redo()">↪</button></div>
+
+<div style="display:flex;gap:6px;align-items:stretch">
+<input id="judulPola" type="text" value="" placeholder="Judul Pola" style="flex:1">
+<button class="ikon simpan" title="Simpan Pola" onclick="simpanPola()">💾</button></div>
+<div class="bungkus">
+<div style="position:absolute;top:10px;left:10px;z-index:5;display:flex;gap:6px">
+<button onclick="aturZoom(1.25)" style="font-weight:700">＋</button>
+<button onclick="aturZoom(0.8)" style="font-weight:700">－</button>
+<button id="labelZoom" onclick="resetZoom()">100%</button></div>
+<svg id="canvas" viewBox="0 0 420 460"></svg>
+<div id="barPersegi" hidden>
+<div class="judul">□ Persegi</div>
+<label>Lebar cm <input id="lebar" type="number" value="24" step="0.5"></label>
+<label>Panjang cm <input id="panjang" type="number" value="38" step="0.5"></label>
+<button id="barPersegiOk" onclick="buatPersegi()">✓ Buat</button></div>
+<div id="barKampuh" hidden style="position:absolute;top:10px;right:10px;width:210px;background:#fffaf0;border:2px solid #22304a;border-radius:14px;padding:12px;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.18)">
+<div class="judul" id="judulBarKampuh">Kampuh</div>
+<label>Jarak cm <input id="jarakKampuh" type="number" step="0.1" min="0" value="1" oninput="terapkanBarKampuh()"></label>
+<p class="kecil" id="catatanBarKampuh">0 = hapus kampuh garis ini.</p>
+<button onclick="tutupBarKampuh()" style="width:100%">✓ Selesai</button></div>
+<div id="bar" hidden>
+<button id="barX" onclick="tutupBar()">✕</button>
+<div class="judul" id="judulBar">Titik</div>
+<div class="baris"><span class="panah">←</span><input id="barKiri" type="number" step="0.1"></div>
+<div class="baris"><span class="panah">→</span><input id="barKanan" type="number" step="0.1"></div>
+<div class="baris"><span class="panah">↑</span><input id="barAtas" type="number" step="0.1"></div>
+<div class="baris"><span class="panah">↓</span><input id="barBawah" type="number" step="0.1"></div>
+<p class="kecil" id="keteranganBar"></p><div style="height:38px"></div>
+<button id="barOk" onclick="terapkanBar()">✓</button></div></div>
+<p id="petunjuk"></p><p id="keterangan">Canvas kosong. Klik □ buat persegi dulu.</p>
+
+<input id="fileImport" type="file" accept=".364,.json" hidden onchange="importProyek(this)">
+<h3>Ekspor</h3>
+<div class="row">
+<button onclick="previewEkspor('pdf')">PDF 1:1</button>
+<button onclick="previewEkspor('dxf')">File DXF</button>
+<button onclick="previewEkspor('svg')">File SVG</button></div>
+<p class="kecil">Header ekspor: <b>Canvas364</b> + judul pola. <span id="versiEkspor">ekspor.js belum termuat</span></p>
+</div></main>
+
+<script src="app.js?v=1"></script>
+<script src="canvas.js?v=1"></script>
+<script src="ekspor.js?v=5"></script>
+<script src="proyek.js?v=1"></script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
