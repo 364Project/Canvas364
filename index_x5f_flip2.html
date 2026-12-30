@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas364 - Web Pola Digital</title>
+<meta name="theme-color" content="#fffaf0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Canvas364">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4ecd9;color:#22304a}
+header{padding:12px;background:#fffaf0;border-bottom:2px solid #d8c9a3}
+header .studio{color:#b83a2e;letter-spacing:2px;font-size:12px;font-weight:700}
+header h1{font-family:Georgia,serif;margin:2px 0;font-size:26px}
+main{max-width:900px;margin:auto;padding:10px}
+.card{background:#fffaf0;border:1px solid #d8c9a3;border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+button{padding:10px 13px;border:1px solid #b8a77e;border-radius:10px;background:#fff;font-size:15px}
+button.on{background:#b83a2e;color:#fff;font-weight:700}
+button.merah{background:#b83a2e;color:#fff;font-weight:700;width:100%;padding:14px}
+button.hijau{background:#1f6f6b;border-color:#1f6f6b}
+button.ikon{font-size:21px;min-width:54px;padding:9px 12px}
+button.simpan{background:#f0b429;border:2px solid #b83a2e;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#barPersegi{position:absolute;top:10px;right:10px;width:210px;background:#fffaf0;border:2px solid #22304a;border-radius:14px;padding:12px;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#barPersegi .judul{font-weight:700;margin-bottom:8px}
+#barPersegi label{display:block;margin:7px 0;font-size:14px}
+#barPersegiOk{width:100%;margin-top:8px;padding:10px;font-weight:700;background:#b83a2e;color:#fff}
+input{width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
+svg{width:100%;background:repeating-linear-gradient(0deg,#fffaf0 0 19px,#efe3c8 19px 20px),repeating-linear-gradient(90deg,#fffaf0 0 19px,#efe3c8 19px 20px);border:1px solid #d8c9a3;border-radius:12px;touch-action:none}
+.kecil{font-size:13px;color:#5b6577}
+.bungkus{position:relative}
+#bar{position:absolute;top:10px;right:10px;width:210px;background:#fffaf0;border:2px solid #22304a;border-radius:14px;padding:12px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#bar .judul{font-weight:700;margin-bottom:8px;padding-right:34px}
+#bar .baris{display:flex;align-items:center;gap:10px;margin:7px 0}
+#bar .panah{font-size:24px;width:30px;text-align:center}
+#barX{position:absolute;top:8px;right:8px;padding:4px 10px;font-weight:700}
+#barOk{position:absolute;bottom:8px;right:8px;padding:6px 14px;font-weight:700;background:#1f6f6b;color:#fff}
+#keterangan{background:#efe3c8;border-radius:10px;padding:11px;font-weight:600;min-height:22px}
+
+  #tombolMenu{position:absolute;left:12px;top:14px;font-size:22px;padding:6px 12px;z-index:20}
+  header{position:relative;padding-left:70px}
+  #latarMenu{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30}
+  #panelMenu{position:fixed;top:0;left:0;bottom:0;width:min(84vw,340px);background:#fffaf0;
+    z-index:31;padding:16px;overflow:auto;box-shadow:4px 0 24px rgba(0,0,0,.25)}
+  #panelMenu .item{display:block;width:100%;text-align:left;border:none;background:none;
+    padding:12px 6px;font-size:17px;border-bottom:1px solid #efe3c8}
+  .proyekItem{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:10px 6px;border-bottom:1px solid #efe3c8}
+  .proyekItem button{padding:7px 10px}
+  #tombolLayer{position:static;font-size:22px;padding:6px 12px;z-index:20;flex:none}
+  #latarLayer{position:fixed;inset:0;background:rgba(0,0,0,.18);z-index:30}
+  #panelLayer{position:fixed;top:0;right:0;bottom:0;width:min(88vw,360px);background:rgba(255,250,240,.97);
+    z-index:31;padding:14px;overflow:auto;box-shadow:-4px 0 24px rgba(0,0,0,.25);
+    display:flex;flex-direction:column}
+  #panelLayer[hidden]{display:none}
+  #panelLayer .card{background:rgba(255,250,240,.72)}
+  #panelLayer input{background:rgba(255,255,255,.85)}
+  #panelLayer .isi{flex:1;overflow:auto}
+  #barBawahLayer{display:flex;justify-content:space-between;align-items:center;
+    padding-top:10px;border-top:2px solid #d8c9a3}
+  #barBawahLayer button{width:56px;height:56px;border-radius:50%;font-size:24px}
+  .kartuLayer{display:flex;gap:6px}
+  .pegangLayer{cursor:grab;touch-action:none;color:#8a7d5c;font-size:20px;
+    display:flex;align-items:center;padding:0 2px;user-select:none}
+  .ikonLayer{flex:1;font-size:20px;padding:9px 0}
+  .ikonLayer.on{background:#b83a2e;color:#fff}
+
+#intro{position:fixed;inset:0;z-index:999;background:#fffaf0;display:flex;align-items:center;justify-content:center;animation:introKeluar .5s ease 2.3s forwards}
+#intro .logo{display:flex;align-items:center;font-family:Arial Rounded MT Bold,Arial,sans-serif;font-weight:800;font-size:15vw;max-font-size:84px;color:#073b3e;letter-spacing:1px}
+@media(min-width:600px){#intro .logo{font-size:84px}}
+#intro .huruf{display:inline-block;opacity:0;animation:hurufMasuk .45s cubic-bezier(.2,1.6,.4,1) forwards}
+#intro img{width:1.05em;height:1.05em;object-fit:contain;margin:0 .02em;opacity:0;animation:ikonJatuh .55s cubic-bezier(.2,1.8,.4,1) .55s forwards}
+#intro .angka{font-size:.34em;color:#d9a514;align-self:flex-start;margin-top:.35em;opacity:0;animation:hurufMasuk .4s cubic-bezier(.2,2,.4,1) 1.25s forwards}
+@keyframes hurufMasuk{from{opacity:0;transform:translateY(26px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes ikonJatuh{from{opacity:0;transform:translateY(-70px) rotate(-16deg) scale(.6)}to{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes introKeluar{to{opacity:0;visibility:hidden}}
+
+header{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 70px;min-height:64px}
+#bungkusLogo{flex:1;display:flex;justify-content:center;min-width:0}
+#tombolInstall{background:#073b3e;color:#fff;border-color:#073b3e;font-weight:700;white-space:nowrap}
+
+
+
+#logoSplash{width:min(92vw,720px);height:auto;display:block;overflow:visible;cursor:pointer;background:none;border:none;border-radius:0}
+#logoSplash text{font-family:Fredoka,Arial,sans-serif;font-weight:600;fill:#073b3e}
+.lg-huruf{font-size:148px;letter-spacing:1px}
+#logoSplash #lg-angka{font-size:64px;fill:#d9a514;opacity:0}
+#lg-kotak,#lg-ikon,#lg-pin1,#lg-pin2,#lg-kilau{opacity:0}
+#lg-benang{opacity:0;stroke-dasharray:14 12;stroke-dashoffset:800}
+#lg-jarum{opacity:0}
+#logoSplash g{transform-box:fill-box;transform-origin:center}
+.lg-main #lg-canMasuk{animation:masuk 1s ease both}
+.lg-main #lg-asMasuk{animation:masuk 1s ease .15s both}
+.lg-main #lg-can{animation:reaksiKiri .6s ease 3.85s,geserKiri .8s cubic-bezier(.22,1.6,.36,1) 7.85s forwards}
+.lg-main #lg-as{animation:reaksiKanan .6s ease 3.95s,geserKanan .8s cubic-bezier(.22,1.6,.36,1) 7.85s forwards}
+.lg-main #lg-kotak{animation:kotakDibawa 2.6s cubic-bezier(.3,.7,.3,1) .9s forwards,kotakHilang .01s linear 7.85s forwards}
+.lg-main #lg-hurufV{animation:vKesingkir 1.6s cubic-bezier(.55,-.2,.7,.4) 3.85s forwards}
+.lg-main #lg-hurufV2{opacity:0;animation:vBalik 1.55s cubic-bezier(.3,.7,.4,1) 6.3s forwards}
+.lg-main #lg-ikon{animation:ikonJadi 1.5s linear 7.85s forwards}
+.lg-main #lg-kilau{animation:kilauMuncul .65s ease 7.87s forwards}
+.lg-main #lg-angka{animation:angkaMuncul .6s cubic-bezier(.22,2.2,.36,1) 9.05s forwards}
+.lg-main #lg-logo{animation:goyang .65s cubic-bezier(.22,1.8,.36,1) 7.85s}
+@keyframes masuk{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes geserKiri{to{transform:translateX(-9px)}}
+@keyframes geserKanan{to{transform:translateX(11px)}}
+@keyframes reaksiKiri{0%,100%{transform:none}35%{transform:translateY(4px) rotate(-1deg)}70%{transform:translateY(-3px) rotate(.5deg)}}
+@keyframes reaksiKanan{0%,100%{transform:none}35%{transform:translateY(4px) rotate(1deg)}70%{transform:translateY(-3px) rotate(-.5deg)}}
+@keyframes benangJahit{0%{opacity:0;stroke-dashoffset:800}15%{opacity:1}80%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:-100}}
+@keyframes jarumJalan{0%{opacity:0;transform:translate(70px,60px)}12%{opacity:1}35%{transform:translate(330px,25px) rotate(-14deg)}60%{transform:translate(560px,45px) rotate(10deg)}85%{opacity:1;transform:translate(800px,35px) rotate(-10deg)}100%{opacity:0;transform:translate(960px,45px)}}
+@keyframes kotakDibawa{0%{opacity:0;transform:translate(-430px,26px) rotate(-4deg)}12%{opacity:1}55%{transform:translate(-70px,-16px) rotate(2deg)}78%{transform:translate(6px,4px) rotate(1deg) scale(1.03,.95)}90%{transform:translate(0,-6px) rotate(-.6deg) scale(.99,1.02)}100%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}}
+@keyframes kotakHilang{to{opacity:0}}
+@keyframes vKesingkir{0%{transform:none;opacity:1}18%{transform:translate(-4px,12px) rotate(-5deg) scale(1,.9);opacity:1}38%{transform:translate(8px,58px) rotate(8deg);opacity:1}55%{transform:translate(16px,38px) rotate(-6deg);opacity:1}72%{transform:translate(24px,64px) rotate(10deg);opacity:1}100%{transform:translate(32px,115px) rotate(18deg);opacity:0}}
+@keyframes vBalik{0%{opacity:0;transform:translate(-24px,-55px) rotate(-12deg)}14%{opacity:1;transform:translate(-12px,-165px) rotate(-6deg) scale(.94,1.08)}30%{transform:translate(0,-198px) rotate(0)}42%{transform:translate(0,-198px) rotate(120deg) scale(.85)}56%{transform:translate(0,-192px) rotate(240deg) scale(.68)}68%{opacity:1;transform:translate(0,-186px) rotate(360deg) scale(.55)}84%{opacity:1;transform:translate(0,-60px) rotate(360deg) scale(.55,1.05)}94%{opacity:1;transform:translateY(-38px) rotate(360deg) scale(.62,.48)}100%{opacity:0;transform:translateY(-34px) rotate(360deg) scale(.5,.4)}}
+@keyframes ikonJadi{0%{opacity:1;transform:translate(0,0) scale(1.08,.86) rotate(3deg)}18%{opacity:1;transform:translate(7px,-27px) scale(1.05,1.05) rotate(-2deg)}32%{transform:translate(4px,-25px) scale(1.03,1.03) rotate(.6deg)}36%{transform:translate(3.8px,-24.6px) scale(1.030) rotate(0deg)}40%{transform:translate(3.2px,-23.3px) scale(1.029) rotate(0deg)}44%{transform:translate(2.4px,-21.3px) scale(1.028) rotate(0deg)}48%{transform:translate(1.2px,-18.7px) scale(1.026) rotate(0deg)}52%{transform:translate(-0.2px,-15.6px) scale(1.024) rotate(0deg)}56%{transform:translate(-1.7px,-12.1px) scale(1.021) rotate(0deg)}60%{transform:translate(-3.4px,-8.4px) scale(1.019) rotate(0deg)}64%{transform:translate(-5.1px,-4.5px) scale(1.016) rotate(0deg)}68%{transform:translate(-6.9px,-0.5px) scale(1.014) rotate(0deg)}72%{transform:translate(-8.6px,3.4px) scale(1.011) rotate(0deg)}76%{transform:translate(-10.3px,7.1px) scale(1.009) rotate(0deg)}80%{transform:translate(-11.8px,10.6px) scale(1.006) rotate(0deg)}84%{transform:translate(-13.2px,13.7px) scale(1.004) rotate(0deg)}88%{transform:translate(-14.4px,16.3px) scale(1.002) rotate(0deg)}92%{transform:translate(-15.2px,18.3px) scale(1.001) rotate(0deg)}96%{transform:translate(-15.8px,19.6px) scale(1.000) rotate(0deg)}100%{transform:translate(-16.0px,20.0px) scale(1.000) rotate(0deg)}100%{opacity:1;transform:translate(-16px,20px) scale(1) rotate(0deg)}}
+@keyframes kilauMuncul{0%{opacity:0;transform:scale(.7)}30%{opacity:1}100%{opacity:0;transform:scale(1.12)}}
+@keyframes pinJatuh{0%{opacity:0;transform:translate(368px,-70px) rotate(-16deg)}60%{opacity:1;transform:translate(368px,8px) rotate(5deg)}100%{opacity:1;transform:translate(368px,-2px)}}
+@keyframes pinJatuh2{0%{opacity:0;transform:translate(492px,-70px) rotate(16deg)}60%{opacity:1;transform:translate(492px,8px) rotate(-5deg)}100%{opacity:1;transform:translate(492px,-2px)}}
+@keyframes angkaMuncul{0%{opacity:0;transform:translateY(14px) rotate(-8deg) scale(.4)}60%{opacity:1;transform:translateY(-5px) rotate(3deg) scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes goyang{0%,100%{transform:none}30%{transform:translateY(6px)}55%{transform:translateY(-4px)}78%{transform:translateY(2px)}}
+
+#lg-grid{opacity:0}
+#lg-seleksi{opacity:0}
+#lg-kursor{opacity:0}
+#lg-klik{opacity:0}
+.lg-main #lg-kursor{animation:kursorBawa 2.6s cubic-bezier(.3,.7,.3,1) .9s forwards}
+.lg-main #lg-klik{animation:klikRiak .55s ease 2.45s forwards}
+.lg-main #lg-seleksi{animation:seleksiMuncul .5s ease 3.75s forwards,seleksiHilang .3s ease 7.8s forwards}
+@keyframes gridMuncul{from{opacity:0}to{opacity:.55}}
+@keyframes kursorBawa{0%{opacity:0;transform:translate(-120px,56px)}12%{opacity:1}55%{transform:translate(240px,14px)}78%{transform:translate(316px,34px)}84%{transform:translate(310px,28px) scale(.88)}90%{transform:translate(316px,34px)}100%{opacity:0;transform:translate(470px,150px)}}
+@keyframes klikRiak{0%{opacity:0;transform:translate(378px,50px) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translate(378px,50px) scale(2.6)}}
+@keyframes seleksiMuncul{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+@keyframes seleksiHilang{to{opacity:0}}
+
+
+
+#logoPng{height:46px;width:auto;display:block}
+#splash{position:fixed;inset:0;background:#fffaf0;z-index:999;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease;cursor:pointer}
+#splash.hilang{opacity:0;pointer-events:none}
+#splashLewati{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:#8a7d5c;font-size:14px}
+</style></head><body>
+<div id="splash" title="Ketuk untuk lewati"><svg id="logoSplash" role="img" aria-label="Canvas364" viewBox="0 0 860 230">
+<g id="lg-logo">
+<g id="lg-seleksi"><rect x="313" y="55" width="130" height="126" fill="none" stroke="#2e7d6b" stroke-width="3" stroke-dasharray="9 7"/>
+<g fill="#fff" stroke="#2e7d6b" stroke-width="3"><rect x="306" y="48" width="15" height="15"/><rect x="436" y="48" width="15" height="15"/><rect x="306" y="174" width="15" height="15"/><rect x="436" y="174" width="15" height="15"/><rect x="371" y="48" width="15" height="15"/><rect x="371" y="174" width="15" height="15"/></g></g>
+<g id="lg-kursor"><polygon points="0,0 0,44 13,33 20,50 28,46 21,30 36,30" fill="#fff" stroke="#073b3e" stroke-width="3.5" stroke-linejoin="round"/></g>
+<circle id="lg-klik" cx="0" cy="0" r="10" fill="none" stroke="#d9a514" stroke-width="5"/>
+
+<g id="lg-canMasuk"><g id="lg-can"><text class="lg-huruf" x="8" y="172">CAN</text></g></g>
+<g id="lg-asMasuk"><g id="lg-as"><text class="lg-huruf" x="440" y="172">AS</text></g></g>
+<g id="lg-hurufV"><polyline points="334,66 378,164 422,66" fill="none" stroke="#073b3e" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="lg-kotak">
+<rect x="322" y="64" width="112" height="108" rx="13" fill="#fdf3d0" stroke="#073b3e" stroke-width="7"/>
+<rect x="334" y="76" width="88" height="84" rx="8" fill="none" stroke="#073b3e" stroke-width="3" stroke-dasharray="8 7"/>
+<circle cx="346" cy="88" r="5" fill="#d9a514"/><circle cx="410" cy="88" r="5" fill="#d9a514"/>
+<circle cx="346" cy="148" r="5" fill="#d9a514"/><circle cx="410" cy="148" r="5" fill="#d9a514"/>
+</g>
+<g id="lg-ikon"><g transform="rotate(8 378 118)">
+<path d="M335,64 H362 L378,110 L394,64 H421 Q434,64 434,77 V159 Q434,172 421,172 H335 Q322,172 322,159 V77 Q322,64 335,64 Z" fill="#fdf3d0" stroke="#073b3e" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="365,76 378,102 391,76" fill="none" stroke="#d9a514" stroke-width="3"/>
+<path d="M346,76 H365 L378,103 L391,76 H410 Q422,76 422,88 V148 Q422,160 410,160 H346 Q334,160 334,148 V88 Q334,76 346,76 Z" fill="none" stroke="#073b3e" stroke-width="3" stroke-dasharray="8 7" stroke-linejoin="round"/>
+<circle cx="346" cy="88" r="5" fill="#d9a514"/><circle cx="410" cy="88" r="5" fill="#d9a514"/>
+<circle cx="346" cy="148" r="5" fill="#d9a514"/><circle cx="410" cy="148" r="5" fill="#d9a514"/>
+</g></g>
+<g id="lg-hurufV2"><polyline points="334,66 378,164 422,66" fill="none" stroke="#073b3e" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="lg-kilau"><g stroke="#d9a514" stroke-width="6" stroke-linecap="round"><line x1="295" y1="45" x2="272" y2="24"/><line x1="378" y1="20" x2="378" y2="-6"/><line x1="462" y1="45" x2="485" y2="24"/><line x1="288" y1="110" x2="260" y2="110"/><line x1="470" y1="110" x2="498" y2="110"/></g></g>
+<text id="lg-angka" x="648" y="82">364</text>
+</g>
+</svg><div id="splashLewati">Ketuk untuk lewati</div></div>
+
+<div id="latarMenu" hidden onclick="tutupMenu()"></div>
+<aside id="panelMenu" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div class="studio" style="color:#b83a2e;letter-spacing:2px;font-size:12px;font-weight:700">Web Pola Digital</div>
+    <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" width="34" height="34" style="border-radius:8px"><span style="font-family:Georgia,serif;font-size:24px;font-weight:700">Canvas364</span></div></div>
+    <button onclick="tutupMenu()" style="font-size:18px">✕</button>
+  </div>
+  <div id="areaLogin" style="margin:16px 0"></div>
+  <button class="item" onclick="tutupMenu()">⌂ Canvas</button>
+  <button class="item" onclick="simpanKeDaftar()">＋ Simpan Proyek Ini ke Daftar</button>
+  <button class="item" onclick="simpanProyek()">⇩ Unduh File Proyek (.364)</button>
+  <button class="item" onclick="document.getElementById('fileImport').click()">⇧ Import Proyek</button>
+  <h3 style="margin:18px 0 4px">Proyek Tersimpan</h3>
+  <p class="kecil">Klik nama proyek untuk membukanya.</p>
+  <div id="daftarProyek"></div>
+</aside>
+<header>
+<button id="tombolMenu" onclick="bukaMenu()" aria-label="Menu">☰</button>
+<div id="bungkusLogo"><img src="logo.png" alt="Canvas364" id="logoPng"></div>
+<button id="tombolInstall" hidden>⬇ Install App</button>
+<button id="tombolLayer" onclick="bukaLayer()" aria-label="Layer" title="Layer">⧉</button>
+</header>
+<div id="latarLayer" hidden onclick="tutupLayer()"></div>
+<aside id="panelLayer" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3 style="margin:0">⧉ Layer</h3><button onclick="tutupLayer()" style="font-size:18px">✕</button></div>
+<div class="isi">
+<p class="kecil">Di mode ↖, layer bisa di-drag langsung. Tandai ☐ layer yang mau digabungkan atau dihapus, lalu pakai tombol di bawah. Hasil gabung masuk ke layer tanda pertama.</p>
+<div id="daftarLayer"></div>
+
+
+</div>
+<div id="barBawahLayer">
+<button title="Hapus layer yang ditandai" onclick="hapusTerpilih()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;vertical-align:middle;background:none;border:none;border-radius:0"><g transform="rotate(-12 12 6)"><rect x="3" y="4.5" width="18" height="3" rx="1.5"/><path d="M9 4.5V3a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 3v1.5"/></g><path d="M5 9h14l-1 11a2 2 0 0 1-2 1.8H8A2 2 0 0 1 6 20L5 9z"/><path d="M9.5 12.5v5M12 12.5v5M14.5 12.5v5" stroke-width="2.2"/></svg></button>
+<button title="Gabungkan layer yang ditandai" onclick="gabungTerpilih()">⧉</button>
+<button title="Duplikat layer yang ditandai" onclick="duplikatTerpilih()">⎘</button>
+<button title="Selesai" onclick="tutupLayer()" style="background:#1f6f6b;color:#fff">✓</button>
+</div></aside>
+<main>
+<div class="card">
+<div class="row">
+<button class="alat ikon on" data-alat="pilih" title="Pilih / Geser Titik" onclick="pilihAlat('pilih')">↖</button>
+<button class="ikon" title="Buat Persegi" onclick="bukaBarPersegi()" style="font-size:26px;line-height:1">□</button>
+<button class="alat ikon" data-alat="titik" title="Tambah Titik" onclick="pilihAlat('titik')">＋</button>
+<button class="alat ikon" data-alat="garis" title="Garis" onclick="pilihAlat('garis')">╱</button>
+<button class="alat ikon" data-alat="lengkung" title="Lengkung" onclick="pilihAlat('lengkung')" style="font-size:26px;line-height:1"><span style="display:inline-block;transform:rotate(-45deg)">◠</span></button>
+<button class="alat ikon" data-alat="kupnad" title="Kupnad" onclick="pilihAlat('kupnad')" style="font-size:24px;line-height:1">△</button>
+<button class="alat ikon" data-alat="kampuh" title="Kampuh per garis" onclick="pilihAlat('kampuh')" style="font-size:22px;line-height:1;letter-spacing:-4px">┃┆</button>
+<button class="ikon" id="btnCut" title="Cut" onclick="keterangan('Fitur belum siap.')">✂</button>
+<button class="ikon" title="Hapus titik / garis terpilih" onclick="hapusTitik()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;vertical-align:middle;background:none;border:none;border-radius:0"><g transform="rotate(-12 12 6)"><rect x="3" y="4.5" width="18" height="3" rx="1.5"/><path d="M9 4.5V3a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 3v1.5"/></g><path d="M5 9h14l-1 11a2 2 0 0 1-2 1.8H8A2 2 0 0 1 6 20L5 9z"/><path d="M9.5 12.5v5M12 12.5v5M14.5 12.5v5" stroke-width="2.2"/></svg></button>
+<button class="ikon" title="Mundur" onclick="undo()">↩</button>
+<button class="ikon" title="Maju" onclick="redo()">↪</button></div>
+
+<div style="display:flex;gap:6px;align-items:stretch">
+<input id="judulPola" type="text" value="" placeholder="Judul Pola" style="flex:1">
+<button class="ikon simpan" title="Simpan Pola" onclick="simpanPola()">💾</button></div>
+<div class="bungkus">
+<div style="position:absolute;top:10px;left:10px;z-index:5;display:flex;gap:6px">
+<button onclick="aturZoom(1.25)" style="font-weight:700">＋</button>
+<button onclick="aturZoom(0.8)" style="font-weight:700">－</button>
+<button id="labelZoom" onclick="resetZoom()">100%</button></div>
+<svg id="canvas" viewBox="0 0 420 460"></svg>
+<div id="barPersegi" hidden>
+<div class="judul">□ Persegi</div>
+<label>Lebar cm <input id="lebar" type="number" value="24" step="0.5"></label>
+<label>Panjang cm <input id="panjang" type="number" value="38" step="0.5"></label>
+<button id="barPersegiOk" onclick="buatPersegi()">✓ Buat</button></div>
+<div id="barKampuh" hidden style="position:absolute;top:10px;right:10px;width:210px;background:#fffaf0;border:2px solid #22304a;border-radius:14px;padding:12px;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.18)">
+<div class="judul" id="judulBarKampuh">Kampuh</div>
+<label>Jarak cm <input id="jarakKampuh" type="number" step="0.1" min="0" value="1" oninput="terapkanBarKampuh()"></label>
+<p class="kecil">0 = hapus kampuh garis ini.</p>
+<button onclick="tutupBarKampuh()" style="width:100%">✓ Selesai</button></div>
+<div id="bar" hidden>
+<button id="barX" onclick="tutupBar()">✕</button>
+<div class="judul" id="judulBar">Titik</div>
+<div class="baris"><span class="panah">←</span><input id="barKiri" type="number" step="0.1"></div>
+<div class="baris"><span class="panah">→</span><input id="barKanan" type="number" step="0.1"></div>
+<div class="baris"><span class="panah">↑</span><input id="barAtas" type="number" step="0.1"></div>
+<div class="baris"><span class="panah">↓</span><input id="barBawah" type="number" step="0.1"></div>
+<p class="kecil" id="keteranganBar"></p><div style="height:38px"></div>
+<button id="barOk" onclick="terapkanBar()">✓</button></div></div>
+<p id="petunjuk"></p><p id="keterangan">Canvas kosong. Klik □ buat persegi dulu.</p>
+
+<input id="fileImport" type="file" accept=".364,.json" hidden onchange="importProyek(this)">
+<h3>Ekspor</h3>
+<div class="row">
+<button onclick="previewEkspor('pdf')">PDF 1:1</button>
+<button onclick="previewEkspor('dxf')">File DXF</button>
+<button onclick="previewEkspor('svg')">File SVG</button></div>
+<p class="kecil">Header ekspor: <b>Canvas364</b> + judul pola. <span id="versiEkspor">ekspor.js belum termuat</span></p>
+</div></main>
+
+<script>
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const SKALA=7, ASAL={x:60,y:40};
+let titik=[], garis=[], titikDalam=[], garisDalam=[], kupnadTitik={}, kampuhGaris={}; let seretGaris=null, garisDalamDipilih=-1;
+let alat="pilih", garisDipilih=-1, titikDipilih=-1, jenisTitik="garis";
+let modeBar=null, acuanBar=null;
+let garisDitandai=new Set(), tekanLama=null, seretLengkungDalam=null;
+let seret=null, seretLengkung=null, awalDrag=null, seretLayer=null, seretPutar=null, seretPan=null;
+const jariAktif=new Map(); let cubitAwal=null, sisaCubit=false;
+let layers=[];
+let layerAktif=-1;
+let zoom=1, pusatView={x:210,y:230};
+const overlay=document.createElementNS(NS,"svg");
+overlay.setAttribute("viewBox","0 0 420 460");
+overlay.style.cssText="position:absolute;left:0;top:0;width:100%;background:none;border:none;z-index:7;pointer-events:none";
+document.querySelector(".bungkus").appendChild(overlay);
+function terapkanZoom(){
+  const w=420/zoom,h=460/zoom;
+  const vb=`${pusatView.x-w/2} ${pusatView.y-h/2} ${w} ${h}`;
+  $("canvas").setAttribute("viewBox",vb);
+  overlay.setAttribute("viewBox",vb);
+  $("labelZoom").textContent=Math.round(zoom*100)+"%";}
+function aturZoom(faktor){
+  zoom=Math.min(5,Math.max(0.5,zoom*faktor));terapkanZoom();}
+function resetZoom(){zoom=1;pusatView={x:210,y:230};terapkanZoom();}
+let editLayer=-1;
+let riwayat=[],riwayatMaju=[];
+function snapshot(){return JSON.stringify({titik,garis,titikDalam,garisDalam,kupnadTitik,kampuhGaris,layers,layerAktif,editLayer,judul:$("judulPola").value});}
+function simpanRiwayat(){riwayat.push(snapshot());if(riwayat.length>60)riwayat.shift();riwayatMaju=[];}
+function pulihkan(r){
+  titik=r.titik;garis=r.garis;titikDalam=r.titikDalam;garisDalam=r.garisDalam||[];kupnadTitik=r.kupnadTitik;kampuhGaris=r.kampuhGaris||{};
+  layers=r.layers;layerAktif=r.layerAktif??-1;editLayer=r.editLayer??-1;$("judulPola").value=r.judul;
+  garisDipilih=titikDipilih=-1;garisDitandai.clear();tutupBar();tampilLayer();gambar();}
+function undo(){
+  if(!riwayat.length){keterangan("Tidak ada langkah untuk mundur.");return;}
+  riwayatMaju.push(snapshot());pulihkan(JSON.parse(riwayat.pop()));
+  keterangan("↩ Mundur satu langkah. ↪ buat maju lagi.");}
+function redo(){
+  if(!riwayatMaju.length){keterangan("Tidak ada langkah untuk maju.");return;}
+  riwayat.push(snapshot());pulihkan(JSON.parse(riwayatMaju.pop()));
+  keterangan("↪ Maju satu langkah.");}
+function undoLama(){
+  if(!riwayat.length){keterangan("Tidak ada langkah untuk di-undo.");return;}
+  const r=JSON.parse(riwayat.pop());
+  titik=r.titik;garis=r.garis;titikDalam=r.titikDalam;garisDalam=r.garisDalam||[];kupnadTitik=r.kupnadTitik;kampuhGaris=r.kampuhGaris||{};
+  layers=r.layers;layerAktif=r.layerAktif??-1;editLayer=r.editLayer??-1;$("judulPola").value=r.judul;
+  garisDipilih=titikDipilih=-1;tutupBar();tampilLayer();gambar();
+  keterangan("↩ Balik satu langkah. Ubah yang salah dari sini.");}
+const WARNA=["#f4c9a8","#a8d8c9","#a8c4e8","#e8a8c4","#d8e8a8","#c4a8e8"];
+
+function buat(tag,at,induk){const e=document.createElementNS(NS,tag);
+  for(const k in at)e.setAttribute(k,at[k]); if(induk)induk.appendChild(e); return e;}
+const px=p=>({x:ASAL.x+p.x*SKALA,y:ASAL.y+p.y*SKALA});
+const cm=p=>({x:(p.x-ASAL.x)/SKALA,y:(p.y-ASAL.y)/SKALA});
+const jarak=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+function panjangGarisDalam(g){const pts=g.pts||[g.a,g.b];let t=0;
+  for(let i=1;i<pts.length;i++)t+=jarak(pts[i-1],pts[i]);return t;}
+const f1=n=>n.toFixed(1).replace(".",",");
+function keterangan(t){$("keterangan").textContent=t;}
+function label(svg,x,y,t){const e=buat("text",{x,y,"font-size":14,"font-weight":"bold",fill:"#b83a2e","text-anchor":"middle"},svg);e.textContent=t;}
+
+/* persegi */
+function bukaBarPersegi(){tutupBar();$('barPersegi').hidden=false;}
+function buatPersegi(){$('barPersegi').hidden=true;simpanRiwayat();editLayer=-1;layerAktif=-1;const L=+$("lebar").value,P=+$("panjang").value;
+  const x0=(210-ASAL.x)/SKALA-L/2, y0=(230-ASAL.y)/SKALA-P/2;
+  titik=[{x:x0,y:y0},{x:x0+L,y:y0},{x:x0+L,y:y0+P},{x:x0,y:y0+P}];
+  resetZoom();
+  garis=titik.map(()=>({})); titikDalam=[]; garisDalam=[]; kupnadTitik={};kampuhGaris={};
+  garisDipilih=titikDipilih=-1; tutupBar(); gambar();
+  keterangan(`Persegi ${f1(L)} x ${f1(P)} cm. Klik garis untuk keterangan di tengahnya.`);}
+function kosongkan(){simpanRiwayat();editLayer=-1;layerAktif=-1;titik=[];garis=[];titikDalam=[];garisDalam=[];kupnadTitik={};kampuhGaris={};
+  garisDipilih=titikDipilih=-1; tutupBar(); gambar(); keterangan("Canvas kosong.");}
+
+const petunjuk={
+ pilih:"Tanpa bar ukuran. Seret titik, dekatkan titik dalam ke titik lain untuk menyatukannya, drag ✥ memindah layer, drag ↻ memutarnya.",
+ titik:"Klik di garis untuk titik di garis, klik di dalam persegi untuk titik bebas. Bar ukurannya mengikuti garisnya.",
+ kupnad:"Siapkan titiknya dulu, klik tab ini, lalu klik titik itu. Atur ← → ↑ ↓, arah yang tidak dipakai kosongkan.",
+ lengkung:"Tekan di garis lalu langsung drag tanpa lepas jari.",
+ kampuh:"Klik garis pola, lalu atur jarak kampuhnya di bar. Garis lurus itu garis pola, garis putus-putus itu kampuhnya. Tiap garis bisa beda jarak.",
+ garis:"Tekan lalu drag untuk membuat garis. Ujungnya nempel ke titik terdekat. Kalau penggaris tampil, arah garis ngikut sisi lurus penggaris."};
+function pilihAlat(a){alat=a; tutupBarKampuh(); jariAktif.clear();cubitAwal=null; if(a=="pilih")tutupBar();
+  document.querySelectorAll(".alat").forEach(b=>b.classList.toggle("on",b.dataset.alat==a));
+  $("petunjuk").textContent=petunjuk[a]; gambar();}
+
+/* layer */
+function namaOtomatis(){let n=1;
+  while(layers.some(L=>L.nama=="Pola "+n))n++;return "Pola "+n;}
+function simpanPola(){
+  if(!$("judulPola").value.trim())$("judulPola").value=namaOtomatis();if(titik.length)simpanRiwayat();if(!titik.length){keterangan("Belum ada pola.");return;}
+  const bentuk=JSON.parse(JSON.stringify({titik,garis,titikDalam,garisDalam,kupnadTitik,kampuhGaris}));
+  if(editLayer>=0){
+    layers[editLayer].bentuk[0]=bentuk;
+    layers[editLayer].nama=$("judulPola").value.trim()||layers[editLayer].nama;
+    layerAktif=editLayer;editLayer=-1;
+    keterangan("Perubahan layer disimpan. Sekarang layer ini bisa dipindah dan diputar.");
+  }else{
+    const n=layers.length+1;
+    layers.push({nama:$("judulPola").value.trim()||"Pola "+n,
+      warna:WARNA[(n-1)%WARNA.length],kunci:false,sembunyi:false,kampuh:1,
+      geser:{x:0,y:0},sudut:0,bentuk:[bentuk]});
+    layerAktif=layers.length-1;
+    keterangan("Layer tersimpan dan terpilih. Drag pegangan tengah untuk memindah, pegangan merah untuk memutar.");
+  }
+  titik=[];garis=[];titikDalam=[];garisDalam=[];kupnadTitik={};kampuhGaris={};garisDipilih=titikDipilih=-1;tutupBar();
+  $("judulPola").value="";tampilLayer();gambar();}
+function bukaLayer(){$("latarLayer").hidden=false;$("panelLayer").hidden=false;tampilLayer();}
+function tutupLayer(){$("latarLayer").hidden=true;$("panelLayer").hidden=true;}
+function toggleTandai(btn){const on=btn.dataset.tandai=="1";
+  btn.dataset.tandai=on?"":"1";btn.textContent=on?"☐":"☑";btn.classList.toggle("on",!on);}
+function layerDitandai(){return [...document.querySelectorAll(".tandaiLayer[data-tandai='1']")].map(b=>+b.dataset.i);}
+function hapusTerpilih(){const dipilih=layerDitandai();
+  if(!dipilih.length){keterangan("Tandai dulu layer yang mau dihapus.");return;}
+  simpanRiwayat();const nama=dipilih.map(i=>layers[i].nama).join(", ");
+  layers=layers.filter((_,i)=>!dipilih.includes(i));layerAktif=-1;
+  tampilLayer();gambar();keterangan(dipilih.length+" layer dihapus: "+nama+". Undo untuk membatalkan.");}
+function tampilLayer(){
+  $("daftarLayer").innerHTML=layers.map((L,i)=>`
+  <div class="card kartuLayer" data-i="${i}" onclick="pilihLayer(${i},event)" style="margin:6px 0;cursor:pointer;${i==layerAktif?'border:2px solid #b83a2e':''}">
+  <div class="pegangLayer" title="Seret buat pindah urutan" onpointerdown="seretLayerMulai(event,${i})">⠿</div>
+  <div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:flex-end">
+  <label style="flex:1;min-width:0">Nama layer <input value="${L.nama}" onchange="ubahLayer(${i},'nama',this.value)"></label>
+  <button class="ikonLayer" style="flex:0 0 52px;height:52px;padding:0;background:#fff" title="Flip Horizontal (kiri-kanan terbalik)" onclick="flipLayer(${i},'h')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" style="width:24px;height:24px;vertical-align:middle;background:none;border:none;border-radius:0"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9.5 6.5 4 12l5.5 5.5z"/><path d="M14.5 6.5 20 12l-5.5 5.5z"/></svg></button>
+  <button class="ikonLayer" style="flex:0 0 52px;height:52px;padding:0;background:#fff" title="Flip Vertikal (atas-bawah terbalik)" onclick="flipLayer(${i},'v')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" style="width:24px;height:24px;vertical-align:middle;background:none;border:none;border-radius:0"><path d="M3 12h18" stroke-dasharray="2.5 2.5"/><path d="M6.5 9.5 12 4l5.5 5.5z"/><path d="M6.5 14.5 12 20l5.5-5.5z"/></svg></button>
+  </div><div class="row" style="flex-wrap:nowrap">
+  <button class="ikonLayer tandaiLayer" data-i="${i}" title="Tandai" onclick="toggleTandai(this)">☐</button>
+  <button class="ikonLayer ${L.kunci?'on':''}" title="${L.kunci?'Buka kunci':'Kunci posisi'}" onclick="ubahLayer(${i},'kunci',${!L.kunci})">${L.kunci?'🔒':'🔓'}</button>
+  <button class="ikonLayer" title="Edit bentuk" onclick="muatLayer(${i});tutupLayer()">✏️</button>
+  <button class="ikonLayer ${L.sembunyi?'on':''}" title="${L.sembunyi?'Tampilkan':'Sembunyikan'}" onclick="ubahLayer(${i},'sembunyi',${!L.sembunyi})">${L.sembunyi?'🙈':'👁'}</button>
+  <button class="ikonLayer" title="Hapus layer" onclick="hapusLayer(${i})"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;vertical-align:middle;background:none;border:none;border-radius:0"><g transform="rotate(-12 12 6)"><rect x="3" y="4.5" width="18" height="3" rx="1.5"/><path d="M9 4.5V3a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 3v1.5"/></g><path d="M5 9h14l-1 11a2 2 0 0 1-2 1.8H8A2 2 0 0 1 6 20L5 9z"/><path d="M9.5 12.5v5M12 12.5v5M14.5 12.5v5" stroke-width="2.2"/></svg></button></div>
+  ${i==layerAktif?'<p class="kecil"><b>Layer terpilih</b> — bisa dipindah dan diputar di canvas.</p>':''}
+  </div></div>`).join("")
+  ||'<p class="kecil">Belum ada layer. Simpan pola dulu.</p>';}
+function seretLayerMulai(e,i){e.preventDefault();e.stopPropagation();
+  const kartu=e.target.closest(".kartuLayer"),y0=e.clientY,h=kartu.offsetHeight+6;
+  kartu.style.position="relative";kartu.style.zIndex=2;kartu.style.opacity=.85;
+  const gerak=ev=>{kartu.style.transform=`translateY(${ev.clientY-y0}px)`;};
+  const lepas=ev=>{removeEventListener("pointermove",gerak);removeEventListener("pointerup",lepas);
+    const langkah=Math.round((ev.clientY-y0)/h);
+    const tujuan=Math.max(0,Math.min(layers.length-1,i+langkah));
+    if(tujuan!=i){simpanRiwayat();const [L]=layers.splice(i,1);layers.splice(tujuan,0,L);
+      if(layerAktif==i)layerAktif=tujuan;
+      keterangan(`Layer "${L.nama}" pindah ke urutan ${tujuan+1}.`);}
+    tampilLayer();gambar();};
+  addEventListener("pointermove",gerak);addEventListener("pointerup",lepas);}
+function ubahLayer(i,k,v){simpanRiwayat();layers[i][k]=v;tampilLayer();gambar();}
+function pusatLayer(L){const s=L.bentuk.flatMap(b=>b.titik);
+  return{x:s.reduce((a,p)=>a+p.x,0)/s.length,y:s.reduce((a,p)=>a+p.y,0)/s.length};}
+function putarGeser(t,L){const c=pusatLayer(L),r=(L.sudut||0)*Math.PI/180;
+  const dx=t.x-c.x,dy=t.y-c.y;
+  return{x:c.x+dx*Math.cos(r)-dy*Math.sin(r)+L.geser.x,
+         y:c.y+dx*Math.sin(r)+dy*Math.cos(r)+L.geser.y};}
+function pilihLayer(i,e){
+  if(e&&e.target.closest("button,input,label"))return;
+  if(titik.length){keterangan("Simpan dulu layer yang sedang dibuat/diedit.");return;}
+  layerAktif=i;tampilLayer();gambar();
+  keterangan(`Layer "${layers[i].nama}" terpilih.`);}
+function hapusLayer(i){simpanRiwayat();
+  const nama=layers[i].nama;layers.splice(i,1);
+  if(layerAktif==i)layerAktif=-1;else if(layerAktif>i)layerAktif--;
+  tampilLayer();gambar();keterangan(`Layer "${nama}" dihapus. Undo untuk membatalkan.`);}
+function flipLayer(i,arah){ // arah "h": kiri-kanan terbalik, "v": atas-bawah terbalik
+  const L=layers[i];if(!L)return;
+  if(L.kunci){keterangan(`Layer "${L.nama}" lagi dikunci, buka kuncinya dulu buat flip.`);return;}
+  if(editLayer==i&&titik.length){keterangan("Simpan dulu pola yang sedang diedit, baru flip layernya.");return;}
+  simpanRiwayat();
+  const semua=L.bentuk.flatMap(b=>b.titik.map(t=>putarGeser(t,L)));
+  const xs=semua.map(t=>t.x),ys=semua.map(t=>t.y);
+  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const balik=t=>{const p=putarGeser(t,L);
+    return arah=="h"?{x:2*cx-p.x,y:p.y}:{x:p.x,y:2*cy-p.y};};
+  L.bentuk=L.bentuk.map(b=>({
+    ...b,
+    titik:b.titik.map(balik),
+    garis:(b.garis||[]).map(g=>g.kontrol?{kontrol:balik(g.kontrol)}:{}),
+    titikDalam:(b.titikDalam||[]).map(balik),
+    garisDalam:(b.garisDalam||[]).map(g=>({...g,
+      ...(g.a?{a:balik(g.a)}:{}),...(g.b?{b:balik(g.b)}:{}),
+      ...(g.pts?{pts:g.pts.map(balik)}:{})})),
+    kupnadTitik:Object.fromEntries(Object.entries(b.kupnadTitik||{}).map(([k,v])=>[k,
+      arah=="h"?{...v,kiri:v.kanan,kanan:v.kiri}:{...v,atas:v.bawah,bawah:v.atas}])),
+    kampuhGaris:b.kampuhGaris||{}}));
+  L.geser={x:0,y:0};L.sudut=0; // posisi tampil tetap, cuma cerminannya yang berubah
+  layerAktif=i;tampilLayer();gambar();
+  keterangan(`Layer "${L.nama}" di-flip ${arah=="h"?"horizontal (kiri-kanan)":"vertikal (atas-bawah)"}. Undo buat balikin.`);}
+
+function gabungTerpilih(){
+  const dipilih=layerDitandai();
+  if(dipilih.length<2){keterangan("Tandai minimal 2 layer untuk digabungkan.");return;}
+  simpanRiwayat();
+  const tujuan=layers[dipilih[0]];
+  const beku=L=>L.bentuk.map(b=>({
+      titik:b.titik.map(t=>putarGeser(t,L)),
+      garis:b.garis.map(g=>g.kontrol?{kontrol:putarGeser(g.kontrol,L)}:{}),
+      titikDalam:(b.titikDalam||[]).map(t=>putarGeser(t,L)),kupnadTitik:{},kampuhGaris:b.kampuhGaris||{}}));
+  tujuan.bentuk=[...beku(tujuan),
+    ...dipilih.slice(1).flatMap(i=>beku(layers[i]))];
+  tujuan.geser={x:0,y:0};tujuan.sudut=0; // posisi tampil tidak berubah
+  layers=layers.filter((_,i)=>i==dipilih[0]||!dipilih.includes(i));
+  layerAktif=layers.indexOf(tujuan);
+  tampilLayer();gambar();
+  keterangan(`${dipilih.length} layer digabung ke "${tujuan.nama}".`);}
+function duplikatTerpilih(){
+  let dipilih=layerDitandai();
+  if(!dipilih.length&&layerAktif>=0)dipilih=[layerAktif];
+  if(!dipilih.length){keterangan("Tandai dulu layer yang mau diduplikat.");return;}
+  simpanRiwayat();
+  dipilih.slice().sort((a,b)=>b-a).forEach(i=>{
+    const salin=JSON.parse(JSON.stringify(layers[i]));
+    salin.nama=layers[i].nama+" salinan";
+    salin.geser={x:(salin.geser.x||0)+2,y:(salin.geser.y||0)+2};
+    layers.splice(i+1,0,salin);});
+  layerAktif=dipilih[0]+1;
+  tampilLayer();gambar();
+  keterangan(dipilih.length+" layer diduplikat, geser dikit biar kelihatan.");}
+function muatLayer(i){
+  if(titik.length&&editLayer!=i){keterangan("Simpan dulu pola yang sedang dibuat/diedit.");return;}
+  simpanRiwayat();const L=layers[i];
+  const b=JSON.parse(JSON.stringify(L.bentuk[0]));
+  titik=b.titik.map(t=>putarGeser(t,L));
+  garis=b.garis.map(g=>g.kontrol?{kontrol:putarGeser(g.kontrol,L)}:{});
+  titikDalam=(b.titikDalam||[]).map(t=>putarGeser(t,L));
+  kupnadTitik=b.kupnadTitik||{};kampuhGaris=b.kampuhGaris||{};
+  L.geser={x:0,y:0};L.sudut=0;
+  editLayer=i;layerAktif=i;
+  $("judulPola").value=L.nama;garisDipilih=titikDipilih=-1;
+  tampilLayer();gambar();
+  keterangan(`Mengedit bentuk layer "${L.nama}". Tekan Simpan Pola untuk menyimpan balik ke layer ini.`);}
+
+/* kurva */
+function kontrol(i,a,b){return garis[i].kontrol||{x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+function diKurva(a,k,b,t){const u=1-t;return{x:u*u*a.x+2*u*t*k.x+t*t*b.x,y:u*u*a.y+2*u*t*k.y+t*t*b.y};}
+function panjangLengkung(i){const a=titik[i],b=titik[(i+1)%titik.length];
+  if(!garis[i].kontrol)return jarak(a,b);
+  let tot=0,prev=a;const k=kontrol(i,a,b);
+  for(let t=.02;t<=1.001;t+=.02){const s=diKurva(a,k,b,Math.min(t,1));tot+=jarak(prev,s);prev=s;}
+  return tot;}
+function jalur(titikB,garisB,ubah){let d="";
+  titikB.forEach((p,i)=>{const q=titikB[(i+1)%titikB.length];
+    const a=ubah(p),b=ubah(q); if(i==0)d+=`M ${a.x},${a.y} `;
+    if(garisB[i]&&garisB[i].kontrol){const k=ubah(garisB[i].kontrol);
+      d+=`Q ${k.x},${k.y} ${b.x},${b.y} `;}else d+=`L ${b.x},${b.y} `;});
+  return d+"Z";}
+
+/* gambar */
+function titikOutline(b){ // outline dipecah jadi titik-titik, lengkung ikut
+  const hasil=[];
+  b.titik.forEach((p,i)=>{const q=b.titik[(i+1)%b.titik.length];
+    if(b.garis[i]&&b.garis[i].kontrol){
+      for(let t=0;t<1;t+=0.1)hasil.push(diKurva(p,b.garis[i].kontrol,q,t));
+    }else hasil.push(p);});
+  return hasil;}
+function kampuhOutline(b,jarakKampuh){
+  const pts=titikOutline(b), n=pts.length;
+  let luas=0; pts.forEach((p,i)=>{const q=pts[(i+1)%n];luas+=p.x*q.y-q.x*p.y;});
+  const arah=luas>0?1:-1; // tanda luar mengikuti arah putaran pola
+  const garisOffset=pts.map((p,i)=>{const q=pts[(i+1)%n];
+    const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1;
+    const nx=arah*dy/L,ny=-arah*dx/L; // tegak lurus sisi, ke luar
+    return{a:{x:p.x+nx*jarakKampuh,y:p.y+ny*jarakKampuh},
+           b:{x:q.x+nx*jarakKampuh,y:q.y+ny*jarakKampuh}};});
+  // sudut kampuh = pertemuan dua garis offset yang bersebelahan
+  return pts.map((_,i)=>{
+    const s1=garisOffset[(i-1+n)%n],s2=garisOffset[i];
+    const d1={x:s1.b.x-s1.a.x,y:s1.b.y-s1.a.y},d2={x:s2.b.x-s2.a.x,y:s2.b.y-s2.a.y};
+    const den=d1.x*d2.y-d1.y*d2.x;
+    if(Math.abs(den)<1e-6)return s2.a;
+    const t=((s2.a.x-s1.a.x)*d2.y-(s2.a.y-s1.a.y)*d2.x)/den;
+    return{x:s1.a.x+d1.x*t,y:s1.a.y+d1.y*t};});}
+function titikOffsetSisi(b,i,jarakK,semuaK){
+  const n=b.titik.length,p=b.titik[i],q=b.titik[(i+1)%n];
+  let luas=0;b.titik.forEach((a,j)=>{const c=b.titik[(j+1)%n];luas+=a.x*c.y-c.x*a.y;});
+  const arah=luas>0?1:-1,pts=[];
+  const k=b.garis[i]&&b.garis[i].kontrol;
+  const langkah=k?20:1;
+  for(let sI=0;sI<=langkah;sI++){const t=sI/langkah;let pos,tan;
+    if(k){pos=diKurva(p,k,q,t);
+      tan={x:2*(1-t)*(k.x-p.x)+2*t*(q.x-k.x),y:2*(1-t)*(k.y-p.y)+2*t*(q.y-k.y)};}
+    else{pos={x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t};tan={x:q.x-p.x,y:q.y-p.y};}
+    const L=Math.hypot(tan.x,tan.y)||1;
+    pts.push({x:pos.x+arah*tan.y/L*jarakK,y:pos.y-arah*tan.x/L*jarakK});}
+  // ujung kampuh dipanjangkan sampai ketemu garis kampuh sisi sebelahnya,
+  // jadi nyambung siku-siku di pojok, bukan berhenti miring di ujung garis
+  const garisSisi=(j,jarakJ)=>{ // garis lurus tak hingga: titik + arah sisi j yang sudah di-offset
+    const a=b.titik[j],c=b.titik[(j+1)%n];
+    const dx=c.x-a.x,dy=c.y-a.y,L=Math.hypot(dx,dy)||1;
+    return{t:{x:a.x+arah*dy/L*jarakJ,y:a.y-arah*dx/L*jarakJ},d:{x:dx/L,y:dy/L}};};
+  const potong=(g1,g2)=>{const den=g1.d.x*g2.d.y-g1.d.y*g2.d.x;
+    if(Math.abs(den)<1e-9)return null;
+    const t=((g2.t.x-g1.t.x)*g2.d.y-(g2.t.y-g1.t.y)*g2.d.x)/den;
+    return{x:g1.t.x+g1.d.x*t,y:g1.t.y+g1.d.y*t};};
+  const jarakTetangga=j=>{const kg=semuaK&&semuaK[j];return kg&&kg.jarak?kg.jarak:0;};
+  const gIni=garisSisi(i,jarakK);
+  const awal=potong(gIni,garisSisi((i-1+n)%n,jarakTetangga((i-1+n)%n)));
+  const akhir=potong(gIni,garisSisi((i+1)%n,jarakTetangga((i+1)%n)));
+  if(awal)pts[0]=awal;
+  if(akhir)pts[pts.length-1]=akhir;
+  return pts;}
+let kampuhTarget=null;
+function bukaBarKampuh(obj,i,gaya){
+  kampuhTarget={obj,i,gaya};
+  const ada=obj[i];
+  $("judulBarKampuh").textContent="┃┆ Kampuh garis "+(i+1);
+  $("jarakKampuh").value=ada?ada.jarak:1;
+  $("barKampuh").hidden=false;
+  terapkanBarKampuh();}
+function terapkanBarKampuh(){
+  if(!kampuhTarget)return;
+  const v=parseFloat($("jarakKampuh").value);
+  if(!v||v<=0)delete kampuhTarget.obj[kampuhTarget.i];
+  else kampuhTarget.obj[kampuhTarget.i]={jarak:v,gaya:kampuhTarget.gaya};
+  gambar();}
+function tutupBarKampuh(){const e=$("barKampuh");if(e)e.hidden=true;kampuhTarget=null;}
+function gambarKampuh(svg,b,ubah){
+  Object.entries(b.kampuhGaris||{}).forEach(([i,kg])=>{
+    if(!b.titik[i]||!kg.jarak)return;
+    const pts=titikOffsetSisi(b,+i,kg.jarak,b.kampuhGaris).map(ubah);
+    buat("path",{d:"M"+pts.map(q=>q.x+","+q.y).join(" L"),fill:"none",
+      stroke:"#b83a2e","stroke-width":1.8,"stroke-dasharray":"7 5"},svg);});}
+function gambar(){const svg=$("canvas");svg.innerHTML="";
+  layers.forEach((L,li)=>{if(L.sembunyi||li==editLayer)return;
+    L.bentuk.forEach((b,bi)=>{
+      gambarKampuh(svg,b,t=>px(putarGeser(t,L)));
+      buat("path",{d:jalur(b.titik,b.garis,t=>px(putarGeser(t,L))),fill:L.warna,
+        stroke:"#22304a","stroke-width":1.6,opacity:.55,"data-layer":li,
+        style:L.kunci?"default":"cursor:move"},svg);
+      if(alat=="kampuh")b.titik.forEach((p,i)=>{
+        const q=b.titik[(i+1)%b.titik.length];
+        const d=jalur([p,q],[b.garis[i]],t=>px(putarGeser(t,L))).replace("Z","");
+        buat("path",{d,fill:"none",stroke:"transparent","stroke-width":26,
+          "data-kampuh":li+","+bi+","+i},svg);});
+      (b.titikDalam||[]).forEach(t=>{const a=px(putarGeser(t,L));
+        buat("circle",{cx:a.x,cy:a.y,r:5,fill:"#1f6f6b"},svg);});
+      (b.garisDalam||[]).forEach(g=>{const pts=(g.pts||[g.a,g.b]).map(q=>px(putarGeser(q,L)));
+        buat("path",{d:"M"+pts.map(q=>q.x+","+q.y).join(" L"),fill:"none",stroke:"#1f6f6b","stroke-width":2},svg);});
+      Object.entries(b.kupnadTitik||{}).forEach(([i,k])=>{const t=b.titik[i];if(!t)return;
+        const a=px(putarGeser({x:t.x-(k.kiri||0),y:t.y},L));
+        const c=px(putarGeser({x:t.x+(k.kanan||0),y:t.y},L));
+        const u=px(putarGeser({x:t.x,y:t.y+(k.bawah||0)-(k.atas||0)},L));
+        buat("path",{d:`M ${a.x},${a.y} L ${u.x},${u.y} L ${c.x},${c.y} Z`,
+          fill:"#fffaf0",stroke:"#b83a2e","stroke-width":2},svg);
+        [a,c].forEach(q=>buat("line",{x1:q.x,y1:q.y-9,x2:q.x,y2:q.y+9,
+          stroke:"#b83a2e","stroke-width":2.5},svg));});});
+    const t0=px(putarGeser(L.bentuk[0].titik[0],L));
+    label(svg,t0.x+34,t0.y-8,L.nama+(L.kunci?" 🔒":""));
+    if(alat=="pilih"&&!titik.length&&li==layerAktif&&!L.kunci){
+      const pusat=pusatLayer(L),c=px(putarGeser(pusat,L));
+      const radius=Math.max(...L.bentuk.flatMap(b=>b.titik.map(q=>jarak(pusat,q))))+2.5;
+      const hp=px(putarGeser({x:pusat.x,y:pusat.y-radius},L));
+      buat("line",{x1:c.x,y1:c.y,x2:hp.x,y2:hp.y,stroke:"#22304a","stroke-dasharray":"4 4"},svg);
+      buat("circle",{cx:hp.x,cy:hp.y,r:30,fill:"transparent","data-putar":li},svg);
+      buat("circle",{cx:hp.x,cy:hp.y,r:15,fill:"#b83a2e",stroke:"#fff","stroke-width":2,"data-putar":li},svg);
+      const tp=buat("text",{x:hp.x,y:hp.y+6,"font-size":16,fill:"#fff","text-anchor":"middle","data-putar":li},svg);
+      tp.textContent="↻";
+      buat("circle",{cx:c.x,cy:c.y,r:30,fill:"transparent","data-layer":li},svg);
+      buat("circle",{cx:c.x,cy:c.y,r:14,fill:"#22304a",stroke:"#fff","stroke-width":2,"data-layer":li},svg);
+      const t=buat("text",{x:c.x,y:c.y+6,"font-size":15,fill:"#fff","text-anchor":"middle","data-layer":li},svg);
+      t.textContent="✥";}});
+  if(!titik.length)return;
+  const semua=[...titik,...titikDalam];
+  const xs=semua.map(t=>t.x),ys=semua.map(t=>t.y);
+  semua.forEach(t=>{ // garis bantu vertikal & horisontal
+    let a=px({x:t.x,y:Math.min(...ys)}),b=px({x:t.x,y:Math.max(...ys)});
+    buat("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:"#b8a77e","stroke-dasharray":"5 5",opacity:.6},svg);
+    a=px({x:Math.min(...xs),y:t.y});b=px({x:Math.max(...xs),y:t.y});
+    buat("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:"#b8a77e","stroke-dasharray":"5 5",opacity:.6},svg);});
+  buat("path",{d:jalur(titik,garis,px),fill:"#f4c9a8",stroke:"none","fill-opacity":.55},svg);
+  titik.forEach((p,i)=>{const q=titik[(i+1)%titik.length];
+    const d=jalur([p,q],[garis[i]],px).replace("Z","");
+    buat("path",{d,fill:"none",stroke:i==garisDipilih?"#b83a2e":"#22304a",
+      "stroke-width":i==garisDipilih?3:1.6,"data-garis":i},svg);
+    buat("path",{d,fill:"none",stroke:"transparent","stroke-width":24,"data-garis":i},svg);});
+  gambarKampuh(svg,{titik,garis,kampuhGaris},px);
+  Object.entries(kupnadTitik).forEach(([i,k])=>{const t=titik[i];if(!t)return;
+    const a=px({x:t.x-(k.kiri||0),y:t.y}),b=px({x:t.x+(k.kanan||0),y:t.y});
+    const u=px({x:t.x,y:t.y+(k.bawah||0)-(k.atas||0)});
+    buat("path",{d:`M ${a.x},${a.y} L ${u.x},${u.y} L ${b.x},${b.y} Z`,
+      fill:"#fffaf0",stroke:"#b83a2e","stroke-width":2},svg);
+    [a,b].forEach(q=>buat("line",{x1:q.x,y1:q.y-9,x2:q.x,y2:q.y+9,stroke:"#b83a2e","stroke-width":2.5},svg));});
+  if(garisDipilih>=0){const i=garisDipilih,a=titik[i],b=titik[(i+1)%titik.length];
+    const k=kontrol(i,a,b),tengah=px(diKurva(a,k,b,.5));
+    label(svg,tengah.x,tengah.y-14,f1(panjangLengkung(i))+" cm");
+    if(alat=="lengkung"){const kp=px(k);
+      buat("line",{x1:px(a).x,y1:px(a).y,x2:kp.x,y2:kp.y,stroke:"#1f6f6b","stroke-dasharray":"4 4"},svg);
+      buat("line",{x1:kp.x,y1:kp.y,x2:px(b).x,y2:px(b).y,stroke:"#1f6f6b","stroke-dasharray":"4 4"},svg);
+      if(awalDrag){const aw=px(awalDrag);
+        buat("circle",{cx:aw.x,cy:aw.y,r:5,fill:"none",stroke:"#5b6577","stroke-width":2},svg);
+        label(svg,(aw.x+kp.x)/2,(aw.y+kp.y)/2-10,"drag "+f1(jarak(awalDrag,k))+" cm");}
+      buat("circle",{cx:kp.x,cy:kp.y,r:26,fill:"transparent","data-lengkung":i},svg);
+      buat("circle",{cx:kp.x,cy:kp.y,r:13,fill:"#1f6f6b",stroke:"#fff","stroke-width":2,"data-lengkung":i},svg);}}
+  if(titikDipilih>=0&&jenisTitik=="garis"){const n=titik.length,i=titikDipilih;
+    const kiri=titik[(i-1+n)%n],kanan=titik[(i+1)%n];
+    label(svg,px({x:(kiri.x+titik[i].x)/2,y:(kiri.y+titik[i].y)/2}).x,
+      px({x:0,y:(kiri.y+titik[i].y)/2}).y-12,f1(jarak(kiri,titik[i])));
+    label(svg,px({x:(titik[i].x+kanan.x)/2,y:0}).x,
+      px({x:0,y:(titik[i].y+kanan.y)/2}).y-12,f1(jarak(titik[i],kanan)));}
+  garisDalam.forEach((g,i)=>{const pts=(g.pts||[g.a,g.b]).map(px);
+    const d="M"+pts.map(q=>q.x+","+q.y).join(" L");
+    buat("path",{d,fill:"none",stroke:garisDitandai.has(i)?"#e07b1f":i==garisDalamDipilih?"#b83a2e":"#1f6f6b",
+      "stroke-width":garisDitandai.has(i)||i==garisDalamDipilih?4.5:2.5,"data-garisdalam":i},svg);
+    buat("path",{d,fill:"none",stroke:"transparent","stroke-width":26,"data-garisdalam":i},svg);
+    const m=pts[Math.floor(pts.length/2)];
+    label(svg,m.x,m.y-8,(garisDitandai.has(i)?"✓ ":"")+f1(panjangGarisDalam(g))+" cm");});
+  titik.forEach((p,i)=>{const a=px(p);
+    buat("circle",{cx:a.x,cy:a.y,r:jenisTitik=="garis"&&i==titikDipilih?9:7,
+      fill:jenisTitik=="garis"&&i==titikDipilih?"#b83a2e":"#fff",
+      stroke:"#b83a2e","stroke-width":2,"data-titik":i},svg);});
+  if(alat=="pilih"&&!titik.length)layers.forEach((L,li)=>{if(L.sembunyi||L.kunci||li!=layerAktif)return;
+    const c=px(putarGeser(pusatLayer(L),L));
+    buat("circle",{cx:c.x,cy:c.y,r:26,fill:"transparent","data-layer":li},svg);
+    buat("circle",{cx:c.x,cy:c.y,r:12,fill:"#22304a",stroke:"#fff","stroke-width":2,"data-layer":li},svg);
+    const t=buat("text",{x:c.x,y:c.y+5,"font-size":13,fill:"#fff","text-anchor":"middle","data-layer":li},svg);
+    t.textContent="✥";
+    const pusat=pusatLayer(L);
+    const radius=Math.max(...L.bentuk.flatMap(b=>b.titik.map(q=>jarak(pusat,q))))+2.5;
+    const hp=px(putarGeser({x:pusat.x,y:pusat.y-radius},L));
+    buat("line",{x1:c.x,y1:c.y,x2:hp.x,y2:hp.y,stroke:"#22304a","stroke-dasharray":"4 4"},svg);
+    buat("circle",{cx:hp.x,cy:hp.y,r:26,fill:"transparent","data-putar":li},svg);
+    buat("circle",{cx:hp.x,cy:hp.y,r:13,fill:"#b83a2e",stroke:"#fff","stroke-width":2,"data-putar":li},svg);
+    const tp=buat("text",{x:hp.x,y:hp.y+5,"font-size":14,fill:"#fff","text-anchor":"middle","data-putar":li},svg);
+    tp.textContent="↻";});
+  titikDalam.forEach((p,i)=>{const a=px(p);
+    buat("circle",{cx:a.x,cy:a.y,r:jenisTitik=="dalam"&&i==titikDipilih?9:7,
+      fill:"#1f6f6b",stroke:"#fff","stroke-width":2,"data-dalam":i},svg);});
+  // garis + titik berjalan tampil di atas penggaris
+  overlay.innerHTML="";
+  garisDalam.forEach((g,i)=>{const pts=(g.pts||[g.a,g.b]).map(px);
+    buat("path",{d:"M"+pts.map(q=>q.x+","+q.y).join(" L"),fill:"none",
+      stroke:garisDitandai.has(i)?"#e07b1f":i==garisDalamDipilih?"#b83a2e":"#1f6f6b",
+      "stroke-width":garisDitandai.has(i)||i==garisDalamDipilih?4:2.5},overlay);});
+  if(seretGaris){const a=px(seretGaris.a),b=px(seretGaris.b);
+    buat("circle",{cx:a.x,cy:a.y,r:4.5,fill:"#b83a2e",stroke:"#fff","stroke-width":1.5},overlay);
+    buat("circle",{cx:b.x,cy:b.y,r:4.5,fill:"#1f6f6b",stroke:"#fff","stroke-width":1.5},overlay);}}
+
+/* bar */
+function bukaBar(mode){modeBar=mode;$("barPersegi").hidden=true;$("bar").hidden=false;
+  ["barKiri","barKanan","barAtas","barBawah"].forEach(id=>$(id).value="");
+  if(mode=="kupnad"){$("judulBar").textContent="Kupnad Titik "+(titikDipilih+1);
+    $("keteranganBar").textContent="← → lebar dari titik, ↑ ↓ panjangnya. Satu arah saja? Yang lain kosongkan.";
+    const k=kupnadTitik[titikDipilih];
+    if(k){$("barKiri").value=k.kiri||"";$("barKanan").value=k.kanan||"";
+      $("barAtas").value=k.atas||"";$("barBawah").value=k.bawah||"";}return;}
+  $("judulBar").textContent="Titik "+(titikDipilih+1);
+  const t=(jenisTitik=="dalam"?titikDalam:titik)[titikDipilih];
+  const xs=titik.map(p=>p.x),ys=titik.map(p=>p.y);
+  acuanBar={minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys),
+    atas:t.y-Math.min(...ys),bawah:Math.max(...ys)-t.y};
+  if(jenisTitik=="garis"){const n=titik.length;
+    acuanBar.prev={...titik[(titikDipilih-1+n)%n]};
+    acuanBar.next={...titik[(titikDipilih+1)%n]};
+    acuanBar.kiri=jarak(acuanBar.prev,t);acuanBar.kanan=jarak(t,acuanBar.next);
+    $("keteranganBar").textContent="← ke titik sebelumnya, → ke sesudahnya, diukur mengikuti garisnya termasuk garis miring. ↑ ↓ ke titik paling atas/bawah.";
+  }else{acuanBar.kiri=t.x-acuanBar.minX;acuanBar.kanan=acuanBar.maxX-t.x;
+    $("keteranganBar").textContent="Ukuran ke titik paling kiri, kanan, atas, bawah. Ubah yang diinginkan.";}
+  $("barKiri").value=acuanBar.kiri.toFixed(1);$("barKanan").value=acuanBar.kanan.toFixed(1);
+  $("barAtas").value=acuanBar.atas.toFixed(1);$("barBawah").value=acuanBar.bawah.toFixed(1);}
+function tutupBar(){$("bar").hidden=true;modeBar=null;}
+const nilai=id=>$(id).value===""?0:+$(id).value;
+function terapkanBar(){if(titikDipilih>=0)simpanRiwayat();if(titikDipilih<0){tutupBar();return;}
+  const kiri=nilai("barKiri"),kanan=nilai("barKanan"),atas=nilai("barAtas"),bawah=nilai("barBawah");
+  if(modeBar=="kupnad"){kupnadTitik[titikDipilih]={kiri,kanan,atas,bawah};
+    keterangan(`Kupnad: ← ${f1(kiri)} → ${f1(kanan)} ↑ ${f1(atas)} ↓ ${f1(bawah)} cm.`);}
+  else{const t=(jenisTitik=="dalam"?titikDalam:titik)[titikDipilih];
+    if(jenisTitik=="garis"&&Math.abs(kiri-acuanBar.kiri)>.001){
+      const a={x:t.x-acuanBar.prev.x,y:t.y-acuanBar.prev.y},L=Math.hypot(a.x,a.y)||1;
+      t.x=acuanBar.prev.x+a.x/L*kiri;t.y=acuanBar.prev.y+a.y/L*kiri;}
+    else if(jenisTitik=="garis"&&Math.abs(kanan-acuanBar.kanan)>.001){
+      const a={x:t.x-acuanBar.next.x,y:t.y-acuanBar.next.y},L=Math.hypot(a.x,a.y)||1;
+      t.x=acuanBar.next.x+a.x/L*kanan;t.y=acuanBar.next.y+a.y/L*kanan;}
+    else if(jenisTitik=="dalam"){
+      if(Math.abs(kiri-acuanBar.kiri)>.001)t.x=acuanBar.minX+kiri;
+      else if(Math.abs(kanan-acuanBar.kanan)>.001)t.x=acuanBar.maxX-kanan;}
+    if(Math.abs(atas-acuanBar.atas)>.001)t.y=acuanBar.minY+atas;
+    else if(Math.abs(bawah-acuanBar.bawah)>.001)t.y=acuanBar.maxY-bawah;
+    keterangan("Titik diatur.");}
+  tutupBar();gambar();}
+
+/* klik & drag */
+function posisi(e){const r=$("canvas").getBoundingClientRect();
+  return{x:pusatView.x-210/zoom+(e.clientX-r.left)/r.width*420/zoom,
+         y:pusatView.y-230/zoom+(e.clientY-r.top)/r.height*460/zoom};}
+function titikDiGaris(p,i){const a=titik[i],b=titik[(i+1)%titik.length];
+  const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1;
+  let t=Math.min(.95,Math.max(.05,((p.x-a.x)*dx+(p.y-a.y)*dy)/L2));
+  return{x:a.x+dx*t,y:a.y+dy*t};}
+function proyeksiTepi(e,p){ // titik terdekat di tepi + jarak busur s dari ujung tepi
+  let best={jarak:1e9,s:0,titik:e[0]},s=0;
+  for(let i=1;i<e.length;i++){const a=e[i-1],b=e[i],dx=b.x-a.x,dy=b.y-a.y;
+    const L=Math.hypot(dx,dy),t=L?Math.min(1,Math.max(0,((p.x-a.x)*dx+(p.y-a.y)*dy)/(L*L))):0;
+    const q={x:a.x+dx*t,y:a.y+dy*t},d=jarak(p,q);
+    if(d<best.jarak)best={jarak:d,s:s+L*t,titik:q}; s+=L;}
+  return best;}
+function potongTepi(e,s0,s1){ // ambil potongan tepi dari s0 ke s1
+  if(s0>s1)[s0,s1]=[s1,s0];
+  const pts=[];let s=0;
+  for(let i=1;i<e.length;i++){const a=e[i-1],b=e[i],L=jarak(a,b);
+    if(s+L>=s0&&s<=s1){
+      const t0=Math.min(1,Math.max(0,(s0-s)/L)),t1=Math.min(1,Math.max(0,(s1-s)/L));
+      if(!pts.length)pts.push({x:a.x+(b.x-a.x)*t0,y:a.y+(b.y-a.y)*t0});
+      pts.push({x:a.x+(b.x-a.x)*t1,y:a.y+(b.y-a.y)*t1});}
+    s+=L;}
+  return pts.length>1?pts:[e[0],e[0]];}
+$("canvas").addEventListener("pointerdown",e=>{
+  if(sisaCubit&&jariAktif.size==0)sisaCubit=false;
+  jariAktif.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(sisaCubit)return;
+  if(jariAktif.size==2){
+    const [a,b]=[...jariAktif.values()];
+    cubitAwal={jarak:Math.hypot(b.x-a.x,b.y-a.y),zoom}; sisaCubit=true; seretGaris=null;
+    seret=seretLayer=seretPutar=seretLengkung=seretPan=null;
+    if(riwayat.length&&riwayat[riwayat.length-1]===snapshot())riwayat.pop();
+    return;}
+  if(alat!="kupnad")simpanRiwayat();
+  try{$("canvas").setPointerCapture(e.pointerId);}catch(_){}
+  const p=cm(posisi(e));
+  if(alat=="garis"){
+    const snap=q=>{const d=[...titik,...titikDalam].find(t=>jarak(t,q)<1.5);return d?{...d}:q;};
+    const tepi=window.__tepiPenggaris&&window.__tepiPenggaris();
+    if(tepi&&tepi.length){
+      // pilih tepi paling dekat dari titik usap, sejauh apa pun usapnya
+      let best=null;
+      tepi.forEach(e=>{const pr=proyeksiTepi(e,p);
+        if(!best||pr.jarak<best.pr.jarak)best={e,pr};});
+      seretGaris={tepi:best.e,s0:best.pr.s,a:best.pr.titik,b:best.pr.titik,pts:[best.pr.titik]};
+      keterangan("Nempel tepi penggaris. Drag sepanjang tepinya, lepas untuk jadi.");
+    }else{
+      seretGaris={a:snap(p),b:snap(p),snap};}
+    garisDalam.push(seretGaris);gambar();return;}
+  const elGD=e.target.closest("[data-garisdalam]");
+  if(elGD&&(alat=="pilih"||alat=="lengkung")){
+    const gi=+elGD.dataset.garisdalam;garisDalamDipilih=gi;
+    titikDipilih=garisDipilih=-1;
+    tekanLama={i:gi,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+      if(garisDitandai.has(gi))garisDitandai.delete(gi);else garisDitandai.add(gi);
+      tekanLama=null;gambar();
+      keterangan(garisDitandai.size+" garis ditandai. Tekan lama lagi buat lepas tanda, ✂ Cut buat potong semuanya sekaligus.");
+    },500)};
+    keterangan(alat=="lengkung"
+      ?"Drag garis ini buat melengkungkannya. Tekan lama buat menandai."
+      :"Garis dipilih: "+f1(panjangGarisDalam(garisDalam[gi]))+" cm. Tekan lama buat menandai, ✂ Cut buat memotong.");
+    gambar();return;}
+  const elPutar=e.target.closest("[data-putar]");
+  if(elPutar){const li=+elPutar.dataset.putar,L=layers[li];
+    const c=putarGeser(pusatLayer(L),L);
+    seretPutar={i:li,pusat:c,sudutAwal:L.sudut||0,arahAwal:Math.atan2(p.y-c.y,p.x-c.x)};
+    keterangan(`Memutar layer "${L.nama}": ${Math.round(L.sudut||0)}°`);return;}
+  const elL=e.target.closest("[data-lengkung]");
+  if(elL){seretLengkung=+elL.dataset.lengkung;
+    awalDrag={...kontrol(seretLengkung,titik[seretLengkung],titik[(seretLengkung+1)%titik.length])};
+    gambar();return;}
+  const elD=e.target.closest("[data-dalam]");
+  if(elD){garisDalamDipilih=-1;jenisTitik="dalam";titikDipilih=+elD.dataset.dalam;garisDipilih=-1;seret=titikDipilih;
+    if(alat=="pilih")tutupBar();else bukaBar("titik");gambar();return;}
+  const elT=e.target.closest("[data-titik]");
+  if(elT){garisDalamDipilih=-1;jenisTitik="garis";titikDipilih=+elT.dataset.titik;garisDipilih=-1;
+    if(alat=="kupnad")bukaBar("kupnad");
+    else{seret=titikDipilih; if(alat=="pilih")tutupBar();else bukaBar("titik");}
+    gambar();return;}
+  const elK=e.target.closest("[data-kampuh]");
+  if(elK&&(alat=="kampuh")){
+    const [li,bi,i]=elK.dataset.kampuh.split(",").map(Number);
+    const b=layers[li].bentuk[bi];b.kampuhGaris=b.kampuhGaris||{};
+    garisDipilih=-1;bukaBarKampuh(b.kampuhGaris,i,"putus");
+    keterangan("Atur jarak kampuh garis ini di bar kanan atas.");return;}
+  const elLayer=e.target.closest("[data-layer]");
+  if(elLayer&&alat=="pilih"&&!titik.length){const li=+elLayer.dataset.layer;
+    if(layers[li].kunci){keterangan(`Layer "${layers[li].nama}" terkunci.`);return;}
+    seretLayer={i:li,awal:p,geserAwal:{...layers[li].geser}};
+    keterangan(`Layer "${layers[li].nama}" — drag untuk memindah.`);return;}
+  if(alat=="pilih"&&!titik.length){
+    for(let li=layers.length-1;li>=0;li--){const L=layers[li];
+      if(li!=layerAktif)continue;
+      if(L.sembunyi)continue;
+      const kena=L.bentuk.some(b=>{const pts=b.titik.map(t=>putarGeser(t,L));
+        let dalam=false;
+        pts.forEach((a,i)=>{const c=pts[(i+1)%pts.length];
+          if((a.y>p.y)!==(c.y>p.y)&&p.x<(c.x-a.x)*(p.y-a.y)/(c.y-a.y)+a.x)dalam=!dalam;});
+        return dalam;});
+      if(kena){if(L.kunci){keterangan(`Layer "${L.nama}" terkunci.`);return;}
+        seretLayer={i:li,awal:p,geserAwal:{...L.geser}};
+        keterangan(`Layer "${L.nama}" — drag untuk memindah.`);return;}}}
+  const elG=e.target.closest("[data-garis]");
+  if(elG){garisDalamDipilih=-1;const i=+elG.dataset.garis;
+    if(alat=="titik"){jenisTitik="garis";geserKunciKupnad(i+1,1);titik.splice(i+1,0,titikDiGaris(p,i));
+      garis.splice(i+1,0,{});titikDipilih=i+1;garisDipilih=-1;bukaBar("titik");}
+    else if(alat=="kampuh"){garisDipilih=i;titikDipilih=-1;
+      bukaBarKampuh(kampuhGaris,i,"putus");
+      keterangan("Atur jarak kampuh garis ini di bar kanan atas.");}
+    else{garisDipilih=i;titikDipilih=-1;awalDrag=null;
+      if(alat=="lengkung"){awalDrag={...kontrol(i,titik[i],titik[(i+1)%titik.length])};
+        garis[i].kontrol={...p};seretLengkung=i;}
+      keterangan(`Garis ${i+1}: ${f1(panjangLengkung(i))} cm.`);}
+    gambar();return;}
+  if(alat=="pilih"&&zoom>1){
+    seretPan={x:e.clientX,y:e.clientY,pusat:{...pusatView}};return;}
+  if(alat=="titik"&&titik.length){titikDalam.push({...p});jenisTitik="dalam";
+    titikDipilih=titikDalam.length-1;garisDipilih=-1;bukaBar("titik");
+    keterangan("Titik di dalam pola.");gambar();}});
+$("canvas").addEventListener("pointermove",e=>{
+  if(jariAktif.has(e.pointerId))jariAktif.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(cubitAwal&&jariAktif.size==2){
+    const [a,b]=[...jariAktif.values()];
+    zoom=Math.min(5,Math.max(0.5,
+      cubitAwal.zoom*Math.hypot(b.x-a.x,b.y-a.y)/cubitAwal.jarak));
+    terapkanZoom();return;}
+  const p=cm(posisi(e));
+  if(seretGaris){
+    if(seretGaris.tepi){
+      const pr=proyeksiTepi(seretGaris.tepi,p);
+      seretGaris.pts=potongTepi(seretGaris.tepi,seretGaris.s0,pr.s);
+      seretGaris.a=seretGaris.pts[0];seretGaris.b=seretGaris.pts[seretGaris.pts.length-1];
+    }else seretGaris.b=seretGaris.snap(p);
+    keterangan("Garis "+f1(panjangGarisDalam(seretGaris))+" cm. Lepas jari untuk jadi.");gambar();return;}
+  if(seretPan){const r=$("canvas").getBoundingClientRect();
+    pusatView={x:seretPan.pusat.x-(e.clientX-seretPan.x)/r.width*420/zoom,
+               y:seretPan.pusat.y-(e.clientY-seretPan.y)/r.height*460/zoom};
+    terapkanZoom();return;}
+  if(seretPutar){const L=layers[seretPutar.i];
+    const arah=Math.atan2(p.y-seretPutar.pusat.y,p.x-seretPutar.pusat.x);
+    L.sudut=Math.round(seretPutar.sudutAwal+(arah-seretPutar.arahAwal)*180/Math.PI);
+    keterangan(`Memutar layer "${L.nama}": ${L.sudut}°`);gambar();return;}
+  if(tekanLama&&Math.hypot(e.clientX-tekanLama.x,e.clientY-tekanLama.y)>9){
+    clearTimeout(tekanLama.timer);
+    if(alat=="lengkung"){const g=garisDalam[tekanLama.i],q=g.pts||[g.a,g.b];
+      seretLengkungDalam={i:tekanLama.i,a:{...q[0]},b:{...q[q.length-1]}};}
+    tekanLama=null;}
+  if(seretLengkungDalam){const {i,a,b}=seretLengkungDalam;
+    const k={x:2*p.x-(a.x+b.x)/2,y:2*p.y-(a.y+b.y)/2};
+    garisDalam[i].pts=Array.from({length:17},(_,n)=>{const t=n/16;
+      return{x:(1-t)*(1-t)*a.x+2*(1-t)*t*k.x+t*t*b.x,
+             y:(1-t)*(1-t)*a.y+2*(1-t)*t*k.y+t*t*b.y};});
+    garisDalam[i].a=a;garisDalam[i].b=b;
+    keterangan("Garis dilengkungkan: "+f1(panjangGarisDalam(garisDalam[i]))+" cm.");
+    gambar();return;}
+  if(seretLengkung!==null){garis[seretLengkung].kontrol=p;
+    keterangan(`Garis lengkung ${f1(panjangLengkung(seretLengkung))} cm, drag ${f1(jarak(awalDrag,p))} cm dari titik awal.`);
+    gambar();return;}
+  if(seretLayer){layers[seretLayer.i].geser={
+    x:seretLayer.geserAwal.x+p.x-seretLayer.awal.x,
+    y:seretLayer.geserAwal.y+p.y-seretLayer.awal.y};gambar();return;}
+  if(seret===null)return;
+  const semua=[...titik.map((t,i)=>({t,jenis:"garis",i})),
+               ...titikDalam.map((t,i)=>({t,jenis:"dalam",i}))]
+    .filter(x=>!(x.jenis==jenisTitik&&x.i==seret));
+  const dekat=semua.find(x=>jarak(x.t,p)<1.2);
+  (jenisTitik=="dalam"?titikDalam:titik)[seret]=dekat?{...dekat.t}:p;
+  if(dekat)keterangan("Nempel ke titik itu. Lepas jari, jadi satu titik.");
+  gambar();});
+function lepasJari(e){
+  jariAktif.delete(e.pointerId);
+  if(jariAktif.size==0)sisaCubit=false;
+  if(jariAktif.size<2)cubitAwal=null;
+  seretPan=null;
+  if(seretGaris){if(panjangGarisDalam(seretGaris)<0.5){garisDalam.pop();keterangan("Garisnya kependekan, drag lebih jauh.");}
+    else keterangan("Garis jadi: "+f1(panjangGarisDalam(seretGaris))+" cm.");
+    delete seretGaris.snap;delete seretGaris.tepi;delete seretGaris.s0;seretGaris=null;
+    garisDalamDipilih=garisDalam.length-1;gambar();}
+  if(riwayat.length&&riwayat[riwayat.length-1]===snapshot())riwayat.pop();
+  if(alat=="pilih"&&jenisTitik=="garis"&&seret!==null&&titik[seret]){
+    const t=titik[seret];
+    const iDalam=titikDalam.findIndex(q=>jarak(t,q)<0.01);
+    const iLain=titik.findIndex((q,i)=>i!=seret&&jarak(t,q)<0.01);
+    if(iDalam>=0){titikDalam.splice(iDalam,1);
+      keterangan("Jadi satu titik.");gambar();}
+    else if(iLain>=0&&titik.length>3){
+      geserKunciKupnad(seret,-1);titik.splice(seret,1);garis.splice(seret,1);
+      titikDipilih=-1;keterangan("Jadi satu titik.");gambar();}}
+  if(alat=="pilih"&&jenisTitik=="dalam"&&seret!==null&&titikDalam[seret]){
+    const t=titikDalam[seret];
+    const dekat=[...titik,...titikDalam.filter((_,i)=>i!=seret)].find(q=>jarak(t,q)<0.8);
+    if(dekat){titikDalam.splice(seret,1);titikDipilih=-1;
+      keterangan("Titik dalam menyatu dengan titik itu.");gambar();}}
+  if(seretPutar)tampilLayer();if(tekanLama){clearTimeout(tekanLama.timer);tekanLama=null;} seretLengkungDalam=null;
+  seret=null;seretLengkung=null;seretLayer=null;seretPutar=null;}
+addEventListener("pointerup",lepasJari);
+addEventListener("pointercancel",lepasJari);
+function geserKunciKupnad(mulai, delta){
+  const baru={};
+  Object.entries(kupnadTitik).forEach(([i,k])=>{
+    i=+i; if(delta<0 && i==mulai) return; // titiknya dihapus, kupnadnya ikut
+    baru[i>=mulai?i+delta:i]=k;});
+  kupnadTitik=baru;}
+function hapusTitik(){simpanRiwayat();
+  if(garisDalamDipilih>=0&&garisDalam[garisDalamDipilih]){
+    garisDalam.splice(garisDalamDipilih,1);garisDitandai.clear();garisDalamDipilih=-1;
+    tutupBar();gambar();keterangan("Garis dihapus.");return;}
+  if(jenisTitik=="dalam"&&titikDipilih>=0){titikDalam.splice(titikDipilih,1);}
+  else if(titikDipilih>=0&&titik.length>3){geserKunciKupnad(titikDipilih,-1);titik.splice(titikDipilih,1);garis.splice(titikDipilih,1);}
+  else{keterangan("Klik titik atau garisnya dulu.");return;}
+  titikDipilih=-1;tutupBar();gambar();keterangan("Titik dihapus.");}
+
+let tahanUnduh=false,fileTerakhir=null;
+function unduh(nama,isi,tipe){
+  if(tahanUnduh){fileTerakhir={nama,isi,tipe};return;}
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([isi],{type:tipe}));a.download=nama;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+
+/* data proyek: autosave browser + file .364 */
+function dataProyek(){return{app:"Canvas364",versi:1,
+  judul:$("judulPola").value,titik,garis,titikDalam,garisDalam,kupnadTitik,layers,layerAktif};}
+function muatData(d){
+  titik=d.titik||[];garis=d.garis||[];titikDalam=d.titikDalam||[];garisDalam=d.garisDalam||[];garisDalamDipilih=-1;
+  kupnadTitik=d.kupnadTitik||{};layers=d.layers||[];
+  layerAktif=d.layerAktif??-1;editLayer=-1;
+  $("judulPola").value=d.judul||"Pola Dasar";
+  garisDipilih=titikDipilih=-1;tutupBar();tampilLayer();gambar();}
+function simpanProyek(){
+  unduh(($("judulPola").value||"proyek")+".364",
+    JSON.stringify(dataProyek()),"application/json");
+  keterangan("File proyek .364 terunduh. Import file ini untuk melanjutkan.");}
+function importProyek(input){
+  const f=input.files[0];if(!f)return;
+  f.text().then(teks=>{try{const d=JSON.parse(teks);
+    if(d.app!="Canvas364")throw 0;
+    simpanRiwayat();muatData(d);
+    keterangan(`Proyek "${d.judul}" dimuat.`);
+  }catch(_){keterangan("File itu bukan proyek Canvas364.");}});
+  input.value="";}
+let autosaveTimer=null;
+function autosave(){
+  clearTimeout(autosaveTimer);
+  autosaveTimer=setTimeout(()=>{try{
+    localStorage.setItem("canvas364",JSON.stringify(dataProyek()));}catch(_){}},400);}
+const gambarAsli=gambar;
+gambar=function(){gambarAsli();autosave();};
+try{const tersimpan=localStorage.getItem("canvas364");
+  if(tersimpan){const d=JSON.parse(tersimpan);
+    if(d.layers&&d.layers.length||d.titik&&d.titik.length){
+      muatData(d);keterangan("Data terakhir dimuat dari autosave browser.");}}}catch(_){}
+
+/* panel menu strip 3 */
+function bukaMenu(){$("latarMenu").hidden=false;$("panelMenu").hidden=false;
+  tampilLogin();tampilDaftarProyek();}
+function tutupMenu(){$("latarMenu").hidden=true;$("panelMenu").hidden=true;}
+let proyekCloud=null,pengguna=null;
+function daftarProyek(){
+  if(pengguna&&proyekCloud)return proyekCloud;
+  try{return JSON.parse(localStorage.getItem("canvas364-proyek")||"[]");}catch(_){return[];}}
+function simpanDaftar(d){localStorage.setItem("canvas364-proyek",JSON.stringify(d));}
+async function simpanKeDaftar(){
+  const nama=$("judulPola").value.trim()||"Pola Dasar";
+  const item={nama,tanggal:new Date().toLocaleDateString("id-ID"),data:dataProyek()};
+  if(pengguna){
+    try{const fs=await modulFirestore();
+      await fs.setDoc(fs.doc(dbCloud,"users",pengguna.uid,"proyek",encodeURIComponent(nama)),
+        {nama,tanggal:item.tanggal,isi:JSON.stringify(item.data),diubah:Date.now()});
+      await muatProyekCloud();
+      keterangan(`Proyek "${nama}" tersimpan di akun Gmail-mu.`);
+    }catch(e){keterangan("Gagal simpan ke cloud: "+e.message);}
+    return;}
+  const d=daftarProyek();
+  const i=d.findIndex(p=>p.nama==nama);
+  if(i>=0)d[i]=item;else d.unshift(item);
+  simpanDaftar(d);tampilDaftarProyek();
+  keterangan(`Proyek "${nama}" tersimpan di daftar browser ini. Login Gmail biar ikut akun.`);}
+function tampilDaftarProyek(){
+  const d=daftarProyek();
+  $("daftarProyek").innerHTML=d.map((p,i)=>`
+    <div class="proyekItem">
+      <div><b>${amanTeks(p.nama)}</b><br><span class="kecil">${p.tanggal} · ${(p.data.layers||[]).length} layer</span></div>
+      <div><button onclick="bukaProyek(${i})">Buka</button>
+      <button onclick="hapusProyek(${i})">Hapus</button></div>
+    </div>`).join("")||'<p class="kecil">Belum ada proyek tersimpan.</p>';}
+function bukaProyek(i){const p=daftarProyek()[i];if(!p)return;
+  simpanRiwayat();muatData(p.data);tutupMenu();
+  keterangan(`Proyek "${p.nama}" dibuka.`);}
+async function hapusProyek(i){
+  const p=daftarProyek()[i];if(!p)return;const nama=p.nama;
+  if(pengguna){
+    try{const fs=await modulFirestore();
+      await fs.deleteDoc(fs.doc(dbCloud,"users",pengguna.uid,"proyek",encodeURIComponent(nama)));
+      await muatProyekCloud();
+    }catch(e){keterangan("Gagal hapus dari cloud: "+e.message);return;}
+  }else{
+    const d=daftarProyek();d.splice(i,1);simpanDaftar(d);tampilDaftarProyek();}
+  keterangan(`Proyek "${nama}" dihapus dari daftar.`);}
+/* login Gmail + Firestore (config Firebase Canvas364) */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyC2CyNt8OYKowCp04gDe51QPThlm7arG7Q",
+  authDomain:"canvas364-20.firebaseapp.com",
+  projectId:"canvas364-20",
+  storageBucket:"canvas364-20.firebasestorage.app",
+  messagingSenderId:"652854497041",
+  appId:"1:652854497041:web:763c911d17525a0fe806b0",
+  measurementId:"G-L6YMKL3VZY"};
+let appCloud=null,authCloud=null,dbCloud=null;
+async function modulFirebase(){
+  if(appCloud)return;
+  const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const fa=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+  appCloud=initializeApp(FIREBASE_CONFIG);
+  authCloud=fa.getAuth(appCloud);
+  fa.onAuthStateChanged(authCloud,async u=>{
+    pengguna=u;
+    if(u)await muatProyekCloud();else proyekCloud=null;
+    tampilLogin();tampilDaftarProyek();});}
+async function modulFirestore(){
+  await modulFirebase();
+  const fs=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  if(!dbCloud)dbCloud=fs.getFirestore(appCloud);
+  return fs;}
+async function muatProyekCloud(){
+  try{const fs=await modulFirestore();
+    const snap=await fs.getDocs(fs.collection(dbCloud,"users",pengguna.uid,"proyek"));
+    proyekCloud=snap.docs.map(d=>{const v=d.data();
+      return{nama:v.nama,tanggal:v.tanggal,data:JSON.parse(v.isi),diubah:v.diubah||0};})
+      .sort((a,b)=>b.diubah-a.diubah);
+  }catch(e){proyekCloud=[];
+    keterangan("Daftar proyek cloud gagal dimuat: "+e.message);}
+  tampilDaftarProyek();}
+function tampilLogin(){
+  const el=$("areaLogin");if(!el)return;
+  el.innerHTML=pengguna?
+    `<p>👤 <b>${amanTeks(pengguna.displayName||"")}</b><br>
+     <span class="kecil">${amanTeks(pengguna.email||"")}</span></p>
+     <p class="kecil">Proyek tersimpan di akun ini, bisa dibuka di HP lain.</p>
+     <button onclick="logout()">Keluar</button>`:
+    `<button class="merah" onclick="loginGmail()">Login dengan Gmail</button>
+     <p class="kecil">Login biar proyekmu tersimpan di akun dan bisa dibuka di mana saja.
+     Tanpa login, proyek tersimpan di browser ini saja.</p>`;}
+async function loginGmail(){
+  try{await modulFirebase();
+    const fa=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    const hasil=await fa.signInWithPopup(authCloud,new fa.GoogleAuthProvider());
+    keterangan(`Login sebagai ${hasil.user.email}.`);
+  }catch(e){
+    keterangan(e.code=="auth/unauthorized-domain"
+      ?"Domain ini belum diizinkan di Firebase. Tambahkan domain GitHub Pages-mu di Authentication > Settings > Authorized domains."
+      :"Login gagal: "+e.message);}}
+async function logout(){
+  try{await modulFirebase();
+    const fa=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    await fa.signOut(authCloud);
+    keterangan("Sudah keluar. Daftar proyek balik ke yang di browser ini.");
+  }catch(e){pengguna=null;proyekCloud=null;tampilLogin();tampilDaftarProyek();}}
+modulFirebase().catch(()=>{});
+
+tampilLayer();pilihAlat("pilih");terapkanZoom();gambar();
+</script>
+<script src="ekspor.js?v=1"></script>
+<script>
+/* Canvas364 - fitur.js v2: penggaris serbaguna + Cut pecah pola
+   Penggaris satu: sisi atas lurus, sisi bawah lengkung cekung, ujung lengkung.
+   Drag badan = pindah, tombol Flip = balik, handle ↻ = putar.
+   Usap strip di luar sisi lurus = garis muncul tepat di bawah sisi penggaris. */
+(function(){
+const bR=document.getElementById('btnPenggaris');
+const bC=document.getElementById('btnCut');
+if(bR)bR.removeAttribute('onclick');bC.removeAttribute('onclick');
+let ruler=null,flip=1,sudutR=0,skalaR=1,posR={x:30,y:30},modeCut=false,titikCut=[];
+window.__penggaris=()=>ruler?{sudut:sudutR}:null;
+window.__tepiPenggaris=()=>{
+  if(!ruler)return null;
+  const wrap=document.querySelector('.bungkus').getBoundingClientRect();
+  const r=sudutR*Math.PI/180,cos=Math.cos(r),sin=Math.sin(r);
+  const keCm=(x,y)=>{let dx=(x-150)*flip*skalaR,dy=(y-150)*skalaR;
+    return cm(posisi({clientX:wrap.left+posR.x+150+dx*cos-dy*sin,
+                      clientY:wrap.top+posR.y+150+dx*sin+dy*cos}));};
+  const kubik=(p0,p1,p2,p3,n=20)=>{const a=[];
+    for(let i=0;i<=n;i++){const t=i/n,u=1-t;
+      a.push(keCm(u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],
+                  u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]));}return a;};
+  // rantai dalam: ujung lengan panjang -> lengkung kerung besar -> atas kaki pendek
+  const dalam=[keCm(57,8),
+    ...kubik([57,8],[58,55],[60,115],[70,168]).slice(1),
+    ...kubik([70,168],[92,214],[135,236],[185,240]).slice(1),
+    keCm(185,262)];
+  // rantai luar: ujung lengan -> sisi luar lengan -> sudut siku -> bawah kaki
+  const luar2=[keCm(57,8),
+    ...kubik([57,8],[48,14],[40,22],[36,32]).slice(1),
+    keCm(36,262),keCm(185,262),keCm(185,240)];
+  return [dalam,luar2];};
+function gambarRuler(){
+  if(!ruler)return;
+  ruler.style.transform=`translate(${posR.x}px,${posR.y}px) rotate(${sudutR}deg) scale(${flip*skalaR},${skalaR})`;
+}
+if(bR)bR.onclick=()=>{
+  if(ruler){ruler.remove();ruler=null;keterangan('Penggaris disembunyikan.');return;}
+  const wrap=document.querySelector('.bungkus');
+  ruler=document.createElement('div');
+  ruler.style.cssText='position:absolute;left:0;top:0;width:300px;height:300px;z-index:6;touch-action:none;transform-origin:center;pointer-events:none';
+  ruler.innerHTML=`<svg width="300" height="300" viewBox="0 0 300 300" style="background:none;border:none">
+    <path id="badanRuler" fill-rule="evenodd"
+      d="M57,8 C48,14 40,22 36,32 L36,262 L185,262 L185,240 C135,236 92,214 70,168 C60,115 58,55 57,8 Z"
+      fill="rgba(245,197,66,.30)" stroke="#b8860b" stroke-width="2.5"/>
+    </svg>
+    <button id="geserRuler" style="position:absolute;left:22px;top:120px;padding:8px 10px;border-radius:50%;pointer-events:auto">✥</button>
+    <button id="kecilRuler" style="position:absolute;left:96px;top:264px;padding:6px 12px;pointer-events:auto">－</button>
+    <button id="besarRuler" style="position:absolute;left:132px;top:264px;padding:6px 12px;pointer-events:auto">＋</button>
+    <button id="flipRuler" style="position:absolute;left:170px;top:264px;padding:6px 10px;pointer-events:auto">Flip</button>
+    <button id="putarRuler" style="position:absolute;left:58px;top:-6px;padding:6px 10px;border-radius:50%;pointer-events:auto">↻</button>`;
+  wrap.appendChild(ruler);gambarRuler();
+  keterangan('Penggaris siku muncul. Drag ✥ buat pindah, Flip buat balik, ↻ tahan-geser buat putar, ＋－ buat besar-kecil penggarisnya. Buka tab Garis lalu usap di mana aja, garisnya lahir persis di tepi penggaris yang paling dekat.');
+  ruler.querySelector('#besarRuler').onclick=e=>{e.stopPropagation();
+    skalaR=Math.min(2.5,skalaR*1.15);gambarRuler();
+    keterangan('Penggaris '+Math.round(skalaR*100)+'%.');};
+  ruler.querySelector('#kecilRuler').onclick=e=>{e.stopPropagation();
+    skalaR=Math.max(0.35,skalaR/1.15);gambarRuler();
+    keterangan('Penggaris '+Math.round(skalaR*100)+'%.');};
+  ruler.querySelector('#flipRuler').onclick=e=>{e.stopPropagation();flip*=-1;gambarRuler();};
+  let drag=null;
+  ruler.addEventListener('pointerdown',e=>{
+    const id=e.target.id;
+    drag={id,x:e.clientX,y:e.clientY,pos:{...posR},sudut:sudutR,awalCm:cm(posisi(e))};
+    ruler.setPointerCapture(e.pointerId);
+    if(id==='stripUsap')ruler.querySelector('#garisUsap').hidden=false;
+  });
+  ruler.addEventListener('pointermove',e=>{
+    if(!drag)return; drag.akhirCm=cm(posisi(e));
+    if(drag.id==='putarRuler'){sudutR=drag.sudut+(e.clientX-drag.x)*0.7;}
+    else if(drag.id==='geserRuler'){
+      posR={x:drag.pos.x+e.clientX-drag.x,y:drag.pos.y+e.clientY-drag.y};}
+    gambarRuler();
+  });
+  ruler.addEventListener('pointerup',()=>{
+    if(drag&&drag.id==='stripUsap'&&drag.akhirCm){
+      const r=sudutR*Math.PI/180,dx=Math.cos(r),dy=Math.sin(r);
+      const t=(drag.akhirCm.x-drag.awalCm.x)*dx+(drag.akhirCm.y-drag.awalCm.y)*dy;
+      if(Math.abs(t)>0.5){simpanRiwayat();
+        garisDalam.push({a:drag.awalCm,b:{x:drag.awalCm.x+dx*t,y:drag.awalCm.y+dy*t}});
+        gambar();keterangan('Garis jadi nempel arah sisi penggaris: '+f1(Math.abs(t))+' cm.');}
+      else keterangan('Usap lebih jauh di strip hijau buat bikin garis.');}
+    drag=null;
+  });
+};
+/* Cut: klik 2 titik di garis pola, pola terpisah jadi 2 layer */
+bC.onclick=()=>{
+  if(titik.length<4){keterangan('Cut butuh pola aktif minimal 4 titik.');return;}
+  if(garisDitandai.size){
+    const daftar=[...garisDitandai].sort((a,b)=>a-b).map(i=>garisDalam[i]).filter(Boolean);
+    garisDitandai.clear();potongBanyak(daftar);return;}
+  if(garisDalamDipilih>=0&&garisDalam[garisDalamDipilih]){
+    potongDiGaris(garisDalam[garisDalamDipilih]);return;}
+  modeCut=true;titikCut=[];
+  keterangan('Mode Cut: klik titik pertama di garis pola, lalu titik kedua. Atau pilih garis yang sudah dibuat dulu, lalu tekan Cut.');
+};
+function potongDiGaris(g){
+  const pts=g.pts||[g.a,g.b],ujung=[pts[0],pts[pts.length-1]];
+  // tempel kedua ujung garis ke titik terdekat di garis luar pola
+  const tempel=ujung.map(u=>{let best=null;
+    titik.forEach((a,i)=>{const b=titik[(i+1)%titik.length];
+      const pr=proyeksiTepi([a,b],u);
+      if(!best||pr.jarak<best.jarak)best={i,...pr};});
+    return best;});
+  if(tempel[0].i==tempel[1].i&&Math.abs(tempel[0].s-tempel[1].s)<0.5){
+    keterangan('Kedua ujung garis nempel di sisi yang sama, pola tidak terbelah.');return;}
+  simpanRiwayat();
+  // sisipkan titik potong ke urutan titik pola
+  const sisip=tempel.map((t,k)=>({i:t.i,s:t.s,p:t.titik,k}))
+    .sort((a,b)=>a.i-b.i||a.s-b.s);
+  const urut=[];const idxPotong=[];
+  titik.forEach((p,i)=>{urut.push(p);
+    sisip.filter(x=>x.i==i).forEach(x=>{idxPotong[x.k]=urut.length;urut.push(x.p);});});
+  const ia=idxPotong[0],ib=idxPotong[1];
+  const jalan=(dari,ke)=>{const a=[];let i=dari;
+    while(true){a.push({...urut[i]});if(i==ke)break;i=(i+1)%urut.length;}return a;};
+  // lengkungan disederhanakan: cukup beberapa titik, antar titik jadi garis lengkung
+  const sampelLengkung=(balik)=>{
+    const q=balik?[...pts].reverse():pts;
+    const total=panjangGarisDalam({pts:q});
+    const n=Math.max(2,Math.min(6,Math.round(total/6)));
+    const diJarak=d=>{let s=0;
+      for(let i=1;i<q.length;i++){const L=jarak(q[i-1],q[i]);
+        if(s+L>=d){const t=L?(d-s)/L:0;
+          return{x:q[i-1].x+(q[i].x-q[i-1].x)*t,y:q[i-1].y+(q[i].y-q[i-1].y)*t};}s+=L;}
+      return{...q[q.length-1]};};
+    const titikS=[],garisS=[];
+    for(let i=0;i<=n;i++)titikS.push(diJarak(total*i/n));
+    for(let i=0;i<n;i++){const a=titikS[i],b=titikS[i+1],m=diJarak(total*(i+0.5)/n);
+      garisS.push({kontrol:{x:2*m.x-(a.x+b.x)/2,y:2*m.y-(a.y+b.y)/2}});}
+    return{titikS,garisS};};
+  const buatPoli=(dari,ke,balik)=>{
+    const luar=jalan(dari,ke),{titikS,garisS}=sampelLengkung(balik);
+    const poli=[...luar,...titikS.slice(1,-1)];
+    const gr=poli.map(()=>({}));
+    gr[luar.length-1]=garisS[0];
+    for(let i=1;i<garisS.length;i++)gr[luar.length-1+i]=garisS[i];
+    return{titik:poli,garis:gr};};
+  const judul=$('judulPola').value.trim();
+  [buatPoli(ia,ib,true),buatPoli(ib,ia,false)].forEach((poli,n)=>{
+    layers.push({nama:judul?judul+' '+(n+1):namaOtomatis(),warna:WARNA[(layers.length)%WARNA.length],
+      kunci:false,sembunyi:false,kampuh:1,geser:{x:0,y:0},sudut:0,
+      bentuk:[{titik:poli.titik,garis:poli.garis,
+        titikDalam:[],garisDalam:[],kupnadTitik:{}}]});});
+  titik=[];garis=[];titikDalam=[];garisDalam=[];garisDalamDipilih=-1;
+  kupnadTitik={};kampuhGaris={};garisDipilih=titikDipilih=-1;
+  layerAktif=layers.length-1;tutupBar();tampilLayer();gambar();
+  keterangan('Pola terpotong jadi 2 layer: '+layers[layers.length-2].nama+' dan '+layers[layers.length-1].nama+'.');
+}
+function potongBanyak(daftar){
+  let berhasil=0;
+  daftar.forEach(g=>{
+    if(titik.length>=4){potongDiGaris(g);berhasil++;return;}
+    const q=g.pts||[g.a,g.b],tengah=q[Math.floor(q.length/2)];
+    const diDalam=(poli,t)=>{let c=false;
+      for(let i=0,j=poli.length-1;i<poli.length;j=i++){
+        if(((poli[i].y>t.y)!==(poli[j].y>t.y))&&
+           t.x<(poli[j].x-poli[i].x)*(t.y-poli[i].y)/(poli[j].y-poli[i].y)+poli[i].x)c=!c;}
+      return c;};
+    const ujung=[q[0],q[q.length-1]];
+    let li=-1,skorTerbaik=1e9;
+    layers.forEach((L,idx)=>{const b=L.bentuk[0];
+      const poli=b.titik.map(t=>putarGeser(t,L));
+      const skor=Math.max(...ujung.map(u=>Math.min(...poli.map((a,k)=>
+        proyeksiTepi([a,poli[(k+1)%poli.length]],u).jarak))));
+      const tengahDiDalam=diDalam(poli,tengah)?0:5;
+      if(skor+tengahDiDalam<skorTerbaik){skorTerbaik=skor+tengahDiDalam;li=idx;}});
+    if(li<0)return;
+    const L=layers[li],b=L.bentuk[0];
+    titik=b.titik;garis=b.garis;titikDalam=b.titikDalam||[];
+    garisDalam=[];kupnadTitik=b.kupnadTitik||{};
+    $('judulPola').value=L.nama;layers.splice(li,1);
+    potongDiGaris(g);berhasil++;});
+  tampilLayer();gambar();
+  keterangan(berhasil+" garis kepotong sekaligus. Hasilnya "+layers.length+" layer.");}
+document.getElementById('canvas').addEventListener('pointerdown',e=>{
+  if(!modeCut)return;
+  const i=e.target.dataset&&e.target.dataset.titik;
+  if(i===undefined)return;
+  e.stopPropagation();e.preventDefault();
+  titikCut.push(+i);
+  if(titikCut.length<2){keterangan('Titik cut pertama dipilih. Klik titik kedua.');return;}
+  modeCut=false;
+  let[a,b]=titikCut.sort((x,y)=>x-y);
+  if(b-a<1||titik.length-(b-a)<2){keterangan('Dua titik itu terlalu dekat, pola tidak bisa dipecah.');return;}
+  simpanRiwayat();
+  const potong=(idx)=>({titik:idx.map(i=>({...titik[i]})),
+    garis:idx.map(i=>JSON.parse(JSON.stringify(garis[i]||{}))),
+    titikDalam:[],kupnadTitik:{}});
+  const idx1=[],idx2=[];
+  for(let i=a;i<=b;i++)idx1.push(i);
+  for(let i=b;i<titik.length;i++)idx2.push(i);
+  for(let i=0;i<=a;i++)idx2.push(i);
+  const judul=$('judulPola').value.trim()||'Pola';
+  [idx1,idx2].forEach((idx,n)=>{
+    layers.push({nama:judul+' '+(n+1),warna:WARNA[(layers.length)%WARNA.length],
+      kunci:false,sembunyi:false,kampuh:1,geser:{x:0,y:0},sudut:0,bentuk:[potong(idx)]});
+  });
+  titik=[];garis=[];titikDalam=[];garisDalam=[];kupnadTitik={};kampuhGaris={};garisDipilih=titikDipilih=-1;
+  layerAktif=layers.length-1;tutupBar();tampilLayer();gambar();
+  keterangan('Pola terpotong jadi 2 layer: '+judul+' 1 dan '+judul+' 2. Geser salah satu buat misahin.');
+},true);
+})();
+
+</script>
+<script>
+/* logo header + PWA */
+(function(){
+ const sp=document.getElementById('splash');
+ function tutupSplash(){sp.classList.add('hilang');setTimeout(()=>sp.remove(),700);}
+ if(sessionStorage.getItem('canvas364-splash')){sp.remove();}
+ else{
+  sessionStorage.setItem('canvas364-splash','1');
+  const mulai=()=>{sp.classList.add('lg-main');setTimeout(tutupSplash,10200);};
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(mulai);}else{mulai();}
+  sp.addEventListener('click',tutupSplash);
+ }
+ let promptInstall=null;const btn=document.getElementById('tombolInstall');
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e;btn.hidden=false;});
+ btn.addEventListener('click',async()=>{if(!promptInstall)return;promptInstall.prompt();await promptInstall.userChoice;promptInstall=null;btn.hidden=true;});
+ window.addEventListener('appinstalled',()=>{btn.hidden=true;});
+ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+})();
+</script>
+</body></html>
