@@ -121,6 +121,8 @@ function tampilLayer(){
     const bekukan=L.bentuk.map(b=>bekukanBentuk(b,L));
     const hasil=gabungSemuaBentuk(bekukan);
     if(hasil.length<bekukan.length){L.bentuk=hasil;L.geser={x:0,y:0};L.sudut=0;}}});
+  layers.forEach(L=>{if(L.bentuk&&L.bentuk.length===1)
+    L.bentuk=[sederhanakanBentuk(L.bentuk[0])];});
   $("daftarLayer").innerHTML=layers.map((L,i)=>`
   <div class="card kartuLayer" data-i="${i}" onclick="pilihLayer(${i},event)" style="margin:6px 0;cursor:pointer;${i==layerAktif?'border:2px solid #b83a2e':''}">
   <div class="pegangLayer" title="Seret buat pindah urutan" onpointerdown="seretLayerMulai(event,${i})">⠿</div>
@@ -201,6 +203,28 @@ function geserBentuk(b,dx,dy){
     garisDalam:(b.garisDalam||[]).map(x=>({...x,
       ...(x.a?{a:g(x.a)}:{}),...(x.b?{b:g(x.b)}:{}),
       ...(x.pts?{pts:x.pts.map(g)}:{})}))};}
+function sederhanakanBentuk(b){ // buang titik di tengah garis lurus (sisa sambungan gabung)
+  let titik=b.titik.map(t=>({...t})),garis=b.garis.map(g=>g.kontrol?{kontrol:{...g.kontrol}}:{});
+  let kampuh={...(b.kampuhGaris||{})},lapisan={...(b.lapisanGaris||{})},kupnad={...(b.kupnadTitik||{})};
+  let berubah=true;
+  while(berubah&&titik.length>3){berubah=false;
+    for(let i=0;i<titik.length;i++){
+      const n=titik.length,prev=titik[(i-1+n)%n],kini=titik[i],next=titik[(i+1)%n];
+      if(garis[(i-1+n)%n].kontrol||garis[i].kontrol)continue;
+      if(kupnad[i])continue;
+      const dx1=kini.x-prev.x,dy1=kini.y-prev.y,dx2=next.x-kini.x,dy2=next.y-kini.y;
+      const silang=Math.abs(dx1*dy2-dy1*dx2),dot=dx1*dx2+dy1*dy2;
+      if(silang>0.01||dot<=0)continue;
+      // kampuh/lapisan dua sisi harus sama, kalau beda titiknya dipertahankan
+      const sama=(m)=>JSON.stringify(m[(i-1+n)%n]||null)===JSON.stringify(m[i]||null);
+      if(!sama(kampuh)||!sama(lapisan))continue;
+      const geser=(m)=>{const h={};Object.entries(m).forEach(([k,v])=>{k=+k;
+        if(k===i)return;h[k>i?k-1:k]=v;});return h;};
+      // sisi sebelum titik yang dibuang sekarang menyambung ke next, nilainya tetap
+      titik.splice(i,1);garis.splice(i,1);
+      kampuh=geser(kampuh);lapisan=geser(lapisan);kupnad=geser(kupnad);
+      berubah=true;break;}}
+  return{...b,titik,garis,kampuhGaris:kampuh,lapisanGaris:lapisan,kupnadTitik:kupnad};}
 function gabungBentuk(b1,b2){
   const EPS=0.02;
   // rapatkan dulu: garis sejajar berjarak < 1 cm ditarik nempel persis,
@@ -245,11 +269,11 @@ function gabungBentuk(b1,b2){
       if(jarak(potong[i].p,potong[i+1].p)<0.001)continue;
       pecah.push({a:potong[i].p,b:potong[i+1].p,k:null,src:sg.src,idx:sg.idx});}});
   // buang sisi yang dobel persis (itu garis bersamanya)
-  const peta=new Map();
+  const peta=new Map(),dibuang=[];
   pecah.forEach(sg=>{
     const ka=kunci(sg.a),kb=kunci(sg.b);
     const id=ka<kb?ka+"|"+kb:kb+"|"+ka;
-    if(peta.has(id))peta.delete(id);else peta.set(id,sg);});
+    if(peta.has(id)){dibuang.push(sg);peta.delete(id);}else peta.set(id,sg);});
   const sisa=[...peta.values()];
   if(sisa.length<3)return null;
   if(sisa.length===pecah.length)return null; // tidak ada garis bersama, belum nempel
@@ -285,10 +309,14 @@ function gabungBentuk(b1,b2){
     const t=b.titik[i];if(!t)return;
     const j=titikBaru.findIndex(q=>jarak(t,q)<EPS);
     if(j>=0)kupnadBaru[j]={...k};}));
-  return{titik:titikBaru,garis:garisBaru,
+  const garisDalamBaru=[...(b1.garisDalam||[]),...(b2.garisDalam||[])]
+    .filter(g=>!(g.a&&g.b&&dibuang.some(d=>
+      (jarak(g.a,d.a)<EPS&&jarak(g.b,d.b)<EPS)||
+      (jarak(g.a,d.b)<EPS&&jarak(g.b,d.a)<EPS))));
+  return sederhanakanBentuk({titik:titikBaru,garis:garisBaru,
     titikDalam:[...(b1.titikDalam||[]),...(b2.titikDalam||[])],
-    garisDalam:[...(b1.garisDalam||[]),...(b2.garisDalam||[])],
-    kupnadTitik:kupnadBaru,kampuhGaris:kampuhBaru,lapisanGaris:lapisanBaru};}
+    garisDalam:garisDalamBaru,
+    kupnadTitik:kupnadBaru,kampuhGaris:kampuhBaru,lapisanGaris:lapisanBaru});}
 function gabungSemuaBentuk(daftar){ // union sebisanya, sisa yang belum nempel tetap potongan
   const hasil=[];
   daftar.forEach(b=>{
