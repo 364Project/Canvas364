@@ -457,9 +457,37 @@ function flipLayer(i,arah){ // arah "h": kiri-kanan terbalik, "v": atas-bawah te
 
 /* gabung beneran: dua bentuk yang nempel jadi satu outline,
    garis bersama hilang, titik bekas sambungan tetap ada */
+function geserBentuk(b,dx,dy){
+  const g=t=>({x:t.x+dx,y:t.y+dy});
+  return{...b,titik:b.titik.map(g),
+    garis:b.garis.map(x=>x.kontrol?{kontrol:g(x.kontrol)}:{}),
+    titikDalam:(b.titikDalam||[]).map(g),
+    garisDalam:(b.garisDalam||[]).map(x=>({...x,
+      ...(x.a?{a:g(x.a)}:{}),...(x.b?{b:g(x.b)}:{}),
+      ...(x.pts?{pts:x.pts.map(g)}:{})}))};}
 function gabungBentuk(b1,b2){
   const EPS=0.02;
-  const kunci=t=>Math.round(t.x*200)+","+Math.round(t.y*200);
+  // rapatkan dulu: garis sejajar berjarak < 1 cm ditarik nempel persis,
+  // jadi gabung tetap jalan walau snap-nya meleset sepersekian cm
+  {
+    const sisiB=b=>b.titik.map((t,i)=>({a:t,b:b.titik[(i+1)%b.titik.length]}));
+    let best=null;
+    sisiB(b1).forEach(sg=>{
+      const dx=sg.b.x-sg.a.x,dy=sg.b.y-sg.a.y,lm=Math.hypot(dx,dy);
+      if(lm<0.3)return;
+      const ux=dx/lm,uy=dy/lm;
+      sisiB(b2).forEach(sg2=>{
+        const ex=sg2.b.x-sg2.a.x,ey=sg2.b.y-sg2.a.y,ln=Math.hypot(ex,ey);
+        if(ln<0.3||Math.abs(ux*ey/ln-uy*ex/ln)>0.26)return;
+        const t1=(sg2.a.x-sg.a.x)*ux+(sg2.a.y-sg.a.y)*uy;
+        const t2=(sg2.b.x-sg.a.x)*ux+(sg2.b.y-sg.a.y)*uy;
+        if(Math.min(lm,Math.max(t1,t2))-Math.max(0,Math.min(t1,t2))<0.5)return;
+        const d=(sg.a.x-sg2.a.x)*(-uy)+(sg.a.y-sg2.a.y)*ux;
+        if(Math.abs(d)>0.001&&Math.abs(d)<1&&(!best||Math.abs(d)<best.d))
+          best={d:Math.abs(d),dx:-uy*d,dy:ux*d};});});
+    if(best)b2=geserBentuk(b2,best.dx,best.dy);
+  }
+  const kunci=t=>Math.round(t.x*50)+","+Math.round(t.y*50);
   const sisiDari=b=>b.titik.map((t,i)=>({a:t,b:b.titik[(i+1)%b.titik.length],
     k:b.garis[i]&&b.garis[i].kontrol?b.garis[i].kontrol:null,src:b,idx:i}));
   let sisi=[...sisiDari(b1),...sisiDari(b2)];
