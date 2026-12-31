@@ -117,11 +117,11 @@ function hapusTerpilih(){const dipilih=layerDitandai();
   layers=layers.filter((_,i)=>!dipilih.includes(i));layerAktif=-1;
   tampilLayer();gambar();keterangan(dipilih.length+" layer dihapus: "+nama+". Undo untuk membatalkan.");}
 function tampilLayer(){
-  layers.forEach(L=>{if(L.bentuk&&L.bentuk.length>1){
+  layers.forEach((L,idx)=>{if(idx!==editLayer&&L.bentuk&&L.bentuk.length>1){
     const bekukan=L.bentuk.map(b=>bekukanBentuk(b,L));
     const hasil=gabungSemuaBentuk(bekukan);
     if(hasil.length<bekukan.length){L.bentuk=hasil;L.geser={x:0,y:0};L.sudut=0;}}});
-  layers.forEach(L=>{if(L.bentuk&&L.bentuk.length===1)
+  layers.forEach((L,idx)=>{if(idx!==editLayer&&L.bentuk&&L.bentuk.length===1)
     L.bentuk=[sederhanakanBentuk(L.bentuk[0])];});
   $("daftarLayer").innerHTML=layers.map((L,i)=>`
   <div class="card kartuLayer" data-i="${i}" onclick="pilihLayer(${i},event)" style="margin:6px 0;cursor:pointer;${i==layerAktif?'border:2px solid #b83a2e':''}">
@@ -347,7 +347,7 @@ function gabungTerpilih(){
   layerAktif=layers.indexOf(tujuan);
   tampilLayer();gambar();
   keterangan(tujuan.bentuk.length<semua.length
-    ?`${dipilih.length} layer digabung beneran ke "${tujuan.nama}", garis bersamanya hilang, titiknya tetap.`
+    ?`${dipilih.length} layer digabung beneran ke "${tujuan.nama}", garis dan titik tengahnya hilang.`
     :`${dipilih.length} layer digabung ke "${tujuan.nama}", tapi belum ada garis yang nempel persis, jadi masih ${tujuan.bentuk.length} potongan. Dekatkan sampai snap, lalu gabung lagi.`);}
 function duplikatTerpilih(){
   let dipilih=layerDitandai();
@@ -378,6 +378,9 @@ function muatLayer(i){
   // kalau cuma potongan pertama, potongan lain (facing dll) loncat balik ke posisi lama
   L.bentuk=L.bentuk.map(b=>bekukanBentuk(b,L));
   L.geser={x:0,y:0};L.sudut=0;
+  // gabung + bersihkan titik sisa DULU, baru dimuat, biar yang diedit hasil gabungannya
+  if(L.bentuk.length>1)L.bentuk=gabungSemuaBentuk(L.bentuk);
+  if(L.bentuk.length===1)L.bentuk=[sederhanakanBentuk(L.bentuk[0])];
   const b=JSON.parse(JSON.stringify(L.bentuk[0]));
   titik=b.titik;garis=b.garis;titikDalam=b.titikDalam||[];
   garisDalam=b.garisDalam||[];
